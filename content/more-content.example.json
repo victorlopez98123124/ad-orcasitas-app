@@ -1,0 +1,53 @@
+{
+  "sections": [
+    {
+      "key": "sponsors",
+      "label": "Patrocinadores",
+      "icon": "ribbon-outline",
+      "title": "Ventajas para socios y simpatizantes",
+      "intro": "Colaboraciones y ventajas del club.",
+      "paragraphs": [
+        "Las ventajas se aplican presentando el carnet de socio o simpatizante y están sujetas a las condiciones de cada colaborador."
+      ],
+      "sponsors": [
+        {
+          "id": "nuevo-patrocinador",
+          "name": "Nombre del patrocinador",
+          "logoUrl": "https://dominio-publico.example/logo.png",
+          "linkUrl": "https://dominio-publico.example",
+          "linkLabel": "Más información",
+          "description": "Descripción de la colaboración.",
+          "benefits": [
+            "Ventaja para socios.",
+            "Condición especial."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "nuevo-contenido",
+      "label": "Nueva sección",
+      "icon": "sparkles-outline",
+      "title": "Título de la nueva sección",
+      "intro": "Resumen que aparece en el menú.",
+      "paragraphs": [
+        "Texto completo de la nueva sección."
+      ],
+      "media": [
+        {
+          "id": "imagen-1",
+          "url": "https://dominio-publico.example/imagen.jpg",
+          "caption": "Descripción de la imagen."
+        }
+      ],
+      "actions": [
+        {
+          "id": "enlace-1",
+          "label": "Más información",
+          "url": "https://dominio-publico.example",
+          "icon": "open-outline"
+        }
+      ]
+    }
+  ]
+}

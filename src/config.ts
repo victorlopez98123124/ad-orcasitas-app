@@ -1,0 +1,14 @@
+export const config = {
+  logoUrl:
+    'https://www.adorcasitas.es/wp-content/uploads/go-x/u/b43e5aed-5d2a-4c08-99ae-ac106eb688bd/w192,h192,rtfit,bg,el1,ex1,fpng/image.png?v=1797275653936',
+  competitionUrl:
+    process.env.EXPO_PUBLIC_COMPETITION_URL ??
+    'https://competicion-ad-orcasitas.pages.dev/data.json',
+  appContentUrl: process.env.EXPO_PUBLIC_APP_CONTENT_URL,
+  clubContentUrl: process.env.EXPO_PUBLIC_CLUB_CONTENT_URL,
+  moreContentUrl: process.env.EXPO_PUBLIC_MORE_CONTENT_URL,
+  appContentCacheKey: '@ad-orcasitas/app-content-v1',
+  competitionCacheKey: '@ad-orcasitas/competition-data-v1',
+  clubContentCacheKey: '@ad-orcasitas/club-content-v1',
+  moreContentCacheKey: '@ad-orcasitas/more-content-v2',
+};

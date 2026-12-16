@@ -1,0 +1,43 @@
+# A.D. Orcasitas · App móvil
+
+Prototipo inicial de la app oficial de A.D. Orcasitas para Android e iOS.
+
+## Alcance del prototipo
+
+- Navegación propia con Competición como pantalla principal, Club (Inicio + Historia), Contacto y Más.
+- Submenú de competición con próximos partidos, clasificación, resultados, calendario y equipos.
+- Selector tipo picklist para cambiar de equipo sin abandonar la sección de competición.
+- Datos de competición desde el `data.json` publicado por el portal existente.
+- Caché local del último JSON válido para tolerar cortes de conexión.
+- Contenido del club, la sección Más y la configuración visible de la app desacoplados y preparados para JSON remoto.
+- Sin WebView, scraping, usuarios, notificaciones ni vídeo.
+
+## Desarrollo
+
+```bash
+npm install
+npm run typecheck
+npm start
+```
+
+Después se puede abrir el proyecto con Expo Go escaneando el QR que muestra Expo.
+
+## Contenido remoto
+
+Las URLs iniciales son:
+
+`https://competicion-ad-orcasitas.pages.dev/data.json`
+
+Se puede cambiar con `EXPO_PUBLIC_COMPETITION_URL`. El repositorio incluye una publicación de GitHub Pages en `docs/` con contenido editable:
+
+- `https://victorlopez98123124.github.io/ad-orcasitas-app/app-content.json`
+- `https://victorlopez98123124.github.io/ad-orcasitas-app/club-content.json`
+- `https://victorlopez98123124.github.io/ad-orcasitas-app/more-content.json`
+
+Para conectar una build con esas fuentes, define `EXPO_PUBLIC_APP_CONTENT_URL`, `EXPO_PUBLIC_CLUB_CONTENT_URL` y `EXPO_PUBLIC_MORE_CONTENT_URL` con esas URLs. Ahí se pueden cambiar el nombre, logo, pestañas, textos de interfaz, competición, Club, Contacto, Historia, patrocinadores, Partido ELA, página solidaria, aviso legal y política de privacidad.
+
+Los JSON publicados deben mantener la forma descrita en `src/types/app.ts`, `src/types/content.ts` y `src/data/more.ts`. Para añadir o quitar una sección de “Más”, edita el array `sections`; para añadir o quitar un patrocinador, edita el array `sponsors`.
+
+La app consulta estas fuentes al iniciar y al volver a primer plano, guarda la última versión válida y la utiliza si no hay conexión. Así se pueden cambiar contenidos, datos deportivos, logos, patrocinadores, enlaces y textos sin pasar por App Store o Google Play.
+
+La app consume datos y contenido, nunca código ejecutable remoto. Las nuevas funciones nativas seguirán requiriendo una versión publicada de la app.

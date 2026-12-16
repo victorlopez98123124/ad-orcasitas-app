@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "A.D. Orcasitas",
+    "slug": "ad-orcasitas-app",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "adorcasitas",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "es.adorcasitas.app"
+    },
+    "android": {
+      "package": "es.adorcasitas.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": ["expo-router"]
+  }
+}

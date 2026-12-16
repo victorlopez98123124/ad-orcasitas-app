@@ -1,0 +1,87 @@
+{
+  "brand": {
+    "title": "A.D. ORCASITAS",
+    "shortName": "A.D. ORCASITAS",
+    "logoUrl": "https://www.adorcasitas.es/wp-content/uploads/go-x/u/b43e5aed-5d2a-4c08-99ae-ac106eb688bd/w192,h192,rtfit,bg,el1,ex1,fpng/image.png?v=1797275653936"
+  },
+  "navigation": {
+    "competition": "Competición",
+    "club": "Club",
+    "contact": "Contacto",
+    "more": "Más"
+  },
+  "competition": {
+    "eyebrow": "COMPETICIÓN",
+    "menu": {
+      "upcoming": "Próximos",
+      "standings": "Clasificación",
+      "results": "Resultados",
+      "calendar": "Calendario",
+      "teams": "Equipos"
+    },
+    "nextMatch": "PRÓXIMO PARTIDO",
+    "versus": "VS",
+    "noUpcoming": "No hay próximos partidos publicados.",
+    "loading": "Cargando…",
+    "teamFallback": "Equipo",
+    "selectTeam": "Seleccionar equipo",
+    "pickerTitle": "Selecciona un equipo",
+    "resultSummary": "Resultados de la jornada jugada y partidos de la siguiente jornada.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "noRound": "Sin resultados",
+    "noResults": "No hay resultados publicados.",
+    "noCalendar": "No hay partidos publicados.",
+    "noTeams": "Sin partidos disponibles.",
+    "round": "Jornada",
+    "played": "Resultados",
+    "upcomingLabel": "Próximos partidos",
+    "refreshError": "No se pudo actualizar la competición. Revisa la conexión o inténtalo de nuevo.",
+    "cacheNotice": "Mostrando la última información guardada.",
+    "tableHeaders": ["POS.", "EQUIPO", "PTS", "PJ", "G", "E", "P", "GF", "GC"]
+  },
+  "club": {
+    "eyebrow": "EL CLUB",
+    "kicker": "A.D. ORCASITAS",
+    "foundedYear": "1960",
+    "historyTitle": "Nuestra historia",
+    "historyCardTitle": "Fútbol, comunidad y formación",
+    "communityTitle": "Un club de fútbol y comunidad",
+    "communityParagraphs": [
+      "La Agrupación Deportiva Orcasitas representa a la comunidad de Orcasitas en Madrid tras la unión de los dos clubes existentes en la zona.",
+      "El club promueve el deporte como una herramienta de cohesión social y trabaja para formar a sus jugadores tanto en lo deportivo como en lo personal."
+    ],
+    "recognitionLabel": "RECONOCIMIENTO",
+    "recognitionText": "Nombrado en 2024 Club Histórico por el Ayuntamiento de Madrid por su largo recorrido deportivo."
+  },
+  "contact": {
+    "eyebrow": "CONTACTO",
+    "title": "Estamos cerca",
+    "copy": "Consulta los canales oficiales de A.D. Orcasitas.",
+    "phone": "Teléfono",
+    "email": "Correo electrónico",
+    "address": "Dirección",
+    "website": "Web oficial",
+    "socialTitle": "Redes sociales",
+    "unavailable": "No publicado en la web oficial",
+    "openErrorTitle": "Enlace no disponible",
+    "openErrorCopy": "No se ha podido abrir este enlace en el dispositivo."
+  },
+  "history": {
+    "eyebrow": "NUESTRA HISTORIA",
+    "title": "Nuestra historia",
+    "foundedYear": "1960",
+    "featureMark": "EL CLUB",
+    "featureTitle": "Desde el barrio",
+    "featureCopy": "A.D. Orcasitas crece desde su entorno, con el fútbol como punto de encuentro y formación.",
+    "nextTitle": "Próximamente",
+    "nextCopy": "La galería histórica y el contenido completo de la web se incorporarán como contenido remoto del club."
+  },
+  "more": {
+    "eyebrow": "MÁS DEL CLUB",
+    "indexTitle": "Más secciones",
+    "indexIntro": "Información, colaboraciones y proyectos de la A.D. Orcasitas.",
+    "notFound": "Sección no encontrada",
+    "back": "Volver a Más"
+  }
+}

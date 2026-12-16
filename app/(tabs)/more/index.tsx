@@ -1,0 +1,49 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { BrandHeader } from '@/components/BrandHeader';
+import { PageSection, Screen } from '@/components/Screen';
+import { useMoreContent } from '@/hooks/useMoreContent';
+import { useAppContent } from '@/hooks/useAppContent';
+import { colors, fonts, radius, spacing } from '@/theme';
+
+export default function MoreIndexScreen() {
+  const router = useRouter();
+  const { sections } = useMoreContent();
+  const appContent = useAppContent();
+
+  return (
+    <Screen>
+      <BrandHeader eyebrow={appContent.more.eyebrow} />
+      <PageSection>
+        <Text style={styles.title}>{appContent.more.indexTitle}</Text>
+        <Text style={styles.copy}>{appContent.more.indexIntro}</Text>
+      </PageSection>
+      <View style={styles.menuCard}>
+        {sections.map((section, index) => (
+          <Pressable key={section.key} onPress={() => router.push(`/more/${section.key}`)} style={[styles.row, index === sections.length - 1 && styles.lastRow]}>
+            <View style={styles.marker}><Ionicons name={section.icon as keyof typeof Ionicons.glyphMap} size={16} color={colors.red} /></View>
+            <View style={styles.rowCopy}>
+              <Text style={styles.rowLabel}>{section.label}</Text>
+              <Text numberOfLines={1} style={styles.rowSummary}>{section.intro}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={19} color={colors.red} />
+          </Pressable>
+        ))}
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { color: colors.navy, fontFamily: fonts.extraBold, fontSize: 28, lineHeight: 36 },
+  copy: { color: colors.muted, fontFamily: fonts.regular, lineHeight: 22, marginTop: spacing.sm },
+  menuCard: { backgroundColor: colors.white, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: spacing.md, marginTop: spacing.lg },
+  row: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.line },
+  lastRow: { borderBottomWidth: 0 },
+  marker: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FCEEEB', alignItems: 'center', justifyContent: 'center' },
+  rowCopy: { flex: 1, minWidth: 0 },
+  rowLabel: { color: colors.ink, fontFamily: fonts.semiBold },
+  rowSummary: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10, lineHeight: 15, marginTop: 2 },
+});
