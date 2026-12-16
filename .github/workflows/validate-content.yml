@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - 'docs/*.json'
-      - 'content/*.json'
       - 'scripts/validate-content.mjs'
       - 'package.json'
       - 'package-lock.json'
@@ -12,7 +11,6 @@ on:
   pull_request:
     paths:
       - 'docs/*.json'
-      - 'content/*.json'
       - 'scripts/validate-content.mjs'
       - 'package.json'
       - 'package-lock.json'

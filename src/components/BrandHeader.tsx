@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
 
 import { config } from '@/config';
 import { useAppContent } from '@/hooks/useAppContent';
@@ -9,10 +10,14 @@ export function BrandHeader({ eyebrow, right }: { eyebrow?: string; right?: Reac
   const content = useAppContent();
   const logoUrl = content.brand.logoUrl || config.logoUrl;
   const eyebrowText = eyebrow ?? content.brand.title;
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  useEffect(() => setLogoFailed(false), [logoUrl]);
+
   return (
     <View style={styles.row}>
       <View style={styles.brand}>
-        <View style={styles.crest}><Image source={{ uri: logoUrl }} style={styles.logo} resizeMode="contain" /></View>
+        <View style={styles.crest}><Image accessible accessibilityLabel={content.brand.title} onError={() => setLogoFailed(true)} source={logoFailed ? require('../../assets/splash.png') : { uri: logoUrl }} style={styles.logo} resizeMode="contain" /></View>
         <View>
             <Text style={styles.eyebrow}>{eyebrowText}</Text>
             <Text style={styles.title}>{content.brand.shortName}</Text>

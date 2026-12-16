@@ -2,6 +2,8 @@
 
 La app separa el contenido editable del código. Las fuentes se consultan al iniciar y al volver a primer plano, y la última versión válida se conserva en caché para trabajar sin conexión.
 
+Antes de publicar un cambio en `docs/`, ejecuta `npm run validate:content`. GitHub Actions repite automáticamente esa validación en cada push o pull request que afecte al contenido.
+
 ## Fuentes
 
 - `EXPO_PUBLIC_COMPETITION_URL`: equipos, categorías, grupos, escudos, partidos, resultados y clasificación.

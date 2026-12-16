@@ -4,7 +4,7 @@ export const defaultAppContent: AppContent = {
   brand: {
     title: 'A.D. ORCASITAS',
     shortName: 'A.D. ORCASITAS',
-    logoUrl: 'https://www.adorcasitas.es/wp-content/uploads/go-x/u/b43e5aed-5d2a-4c08-99ae-ac106eb688bd/w192,h192,rtfit,bg,el1,ex1,fpng/image.png?v=1797275653936',
+    logoUrl: 'https://www.adorcasitas.es/wp-content/uploads/go-x/u/b43e5aed-5d2a-4c08-99ae-ac106eb688bd/image.png',
   },
   navigation: {
     competition: 'Competición',
@@ -35,6 +35,8 @@ export const defaultAppContent: AppContent = {
     noResults: 'No hay resultados publicados.',
     noCalendar: 'No hay partidos publicados.',
     noTeams: 'Sin partidos disponibles.',
+    localLabel: 'Local',
+    awayLabel: 'Visitante',
     round: 'Jornada',
     played: 'Resultados',
     upcomingLabel: 'Próximos partidos',
@@ -65,6 +67,10 @@ export const defaultAppContent: AppContent = {
     address: 'Dirección',
     website: 'Web oficial',
     socialTitle: 'Redes sociales',
+    socialInstagram: 'Instagram',
+    socialFacebook: 'Facebook',
+    socialYoutube: 'YouTube',
+    websiteValue: 'adorcasitas.es',
     unavailable: 'No publicado en la web oficial',
     openErrorTitle: 'Enlace no disponible',
     openErrorCopy: 'No se ha podido abrir este enlace en el dispositivo.',
@@ -85,5 +91,6 @@ export const defaultAppContent: AppContent = {
     indexIntro: 'Información, colaboraciones y proyectos de la A.D. Orcasitas.',
     notFound: 'Sección no encontrada',
     back: 'Volver a Más',
+    defaultLinkLabel: 'Más información',
   },
 };

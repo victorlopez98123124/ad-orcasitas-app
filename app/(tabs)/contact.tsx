@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BrandHeader } from '@/components/BrandHeader';
 import { PageSection, Screen } from '@/components/Screen';
 import { useClubContent } from '@/hooks/useClubContent';
 import { useAppContent } from '@/hooks/useAppContent';
+import { mapsSearchUrl, openExternalUrl } from '@/services/links';
 import { colors, fonts, radius, spacing } from '@/theme';
 
 type ContactIcon = keyof typeof Ionicons.glyphMap;
@@ -14,12 +15,10 @@ export default function ContactScreen() {
   const content = useClubContent();
   const appContent = useAppContent();
   const open = useCallback(async (url: string) => {
-    try {
-      await Linking.openURL(url);
-    } catch {
+    if (!(await openExternalUrl(url))) {
       Alert.alert(appContent.contact.openErrorTitle, appContent.contact.openErrorCopy);
     }
-  }, []);
+  }, [appContent.contact.openErrorCopy, appContent.contact.openErrorTitle]);
 
   return (
     <Screen>
@@ -31,15 +30,15 @@ export default function ContactScreen() {
       <View style={styles.card}>
         <ContactRow icon="call" label={appContent.contact.phone} value={content.phone || appContent.contact.unavailable} onPress={() => open(content.phone ? `tel:${content.phone}` : content.website)} />
         <ContactRow icon="mail" label={appContent.contact.email} value={content.email} onPress={() => open(`mailto:${content.email}`)} />
-        <ContactRow icon="location" label={appContent.contact.address} value={content.address} onPress={() => open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(content.mapQuery)}`)} />
-        <ContactRow icon="globe-outline" label={appContent.contact.website} value="adorcasitas.es" onPress={() => open(content.website)} last />
+        <ContactRow icon="location" label={appContent.contact.address} value={content.address} onPress={() => open(mapsSearchUrl(content.mapQuery))} />
+        <ContactRow icon="globe-outline" label={appContent.contact.website} value={appContent.contact.websiteValue} onPress={() => open(content.website)} last />
       </View>
       <PageSection>
         <Text style={styles.sectionTitle}>{appContent.contact.socialTitle}</Text>
         <View style={styles.socials}>
-          <SocialButton icon="logo-instagram" label="Instagram" onPress={() => open(content.social.instagram)} />
-          <SocialButton icon="logo-facebook" label="Facebook" onPress={() => open(content.social.facebook)} />
-          <SocialButton icon="logo-youtube" label="YouTube" onPress={() => open(content.social.youtube)} />
+          <SocialButton icon="logo-instagram" label={appContent.contact.socialInstagram} onPress={() => open(content.social.instagram)} />
+          <SocialButton icon="logo-facebook" label={appContent.contact.socialFacebook} onPress={() => open(content.social.facebook)} />
+          <SocialButton icon="logo-youtube" label={appContent.contact.socialYoutube} onPress={() => open(content.social.youtube)} />
         </View>
       </PageSection>
     </Screen>
@@ -47,11 +46,11 @@ export default function ContactScreen() {
 }
 
 function ContactRow({ icon, label, value, onPress, last }: { icon: ContactIcon; label: string; value: string; onPress: () => void; last?: boolean }) {
-  return <Pressable onPress={onPress} style={[styles.row, last && styles.lastRow]}><View style={styles.iconBox}><Ionicons name={icon} size={19} color={colors.red} /></View><View style={styles.rowContent}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View><Ionicons name="chevron-forward" size={19} color={colors.red} /></Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={onPress} style={[styles.row, last && styles.lastRow]}><View style={styles.iconBox}><Ionicons name={icon} size={19} color={colors.red} /></View><View style={styles.rowContent}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View><Ionicons name="chevron-forward" size={19} color={colors.red} /></Pressable>;
 }
 
 function SocialButton({ icon, label, onPress }: { icon: ContactIcon; label: string; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={styles.socialButton}><Ionicons name={icon} size={22} color={colors.red} /><Text style={styles.socialText}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.socialButton}><Ionicons name={icon} size={22} color={colors.red} /><Text style={styles.socialText}>{label}</Text></Pressable>;
 }
 
 const styles = StyleSheet.create({

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BrandHeader } from '@/components/BrandHeader';
 import { CompetitionMatchCard, type FixtureTeam } from '@/components/CompetitionMatchCard';
@@ -9,6 +9,7 @@ import { config } from '@/config';
 import { useAppContent } from '@/hooks/useAppContent';
 import { useCompetition } from '@/hooks/useCompetition';
 import { getUpcomingMatches, hasScore } from '@/services/competition';
+import { mapsSearchUrl, openExternalUrl } from '@/services/links';
 import { colors, fonts, radius, spacing } from '@/theme';
 import type { CompetitionTeam, Match } from '@/types/competition';
 import type { AppContent } from '@/types/app';
@@ -104,7 +105,7 @@ export default function CompetitionScreen() {
         eyebrow={copy.eyebrow}
         right={
           <View style={styles.headerMeta}>
-            <Pressable style={styles.topPicker} onPress={() => setPickerOpen(true)} disabled={!state.data.teams.length} accessibilityLabel={copy.selectTeam}>
+            <Pressable accessibilityRole="button" accessibilityLabel={copy.selectTeam} style={styles.topPicker} onPress={() => setPickerOpen(true)} disabled={!state.data.teams.length}>
               <Text numberOfLines={1} style={styles.topPickerValue}>{team?.label ?? team?.name ?? (state.loading ? copy.loading : copy.teamFallback)}</Text>
               <Ionicons name="chevron-down" size={17} color={colors.competitionBlue} />
             </Pressable>
@@ -119,7 +120,7 @@ export default function CompetitionScreen() {
         {menu.map((item) => {
           const active = view === item.key;
           return (
-            <Pressable key={item.key} onPress={() => setView(item.key)} style={[styles.menuItem, active && styles.menuItemActive]}>
+            <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} accessibilityLabel={copy.menu[item.key]} key={item.key} onPress={() => setView(item.key)} style={[styles.menuItem, active && styles.menuItemActive]}>
               <Ionicons name={item.icon} size={16} color={active ? colors.red : colors.muted} />
               <Text style={[styles.menuText, active && styles.menuTextActive]}>{copy.menu[item.key]}</Text>
             </Pressable>
@@ -133,7 +134,7 @@ export default function CompetitionScreen() {
         {view === 'calendar' ? <MatchSection team={team} matches={matches} empty={copy.noCalendar} /> : null}
         {view === 'standings' ? <Standings team={team} headers={copy.tableHeaders} /> : null}
         {view === 'teams' ? <TeamsMatchday teams={state.data.teams} copy={copy} /> : null}
-      </View> : null}
+      </View> : <Text style={styles.muted}>{state.loading ? copy.loading : copy.noTeams}</Text>}
 
       {state.error ? <Text style={styles.error}>{copy.refreshError}</Text> : null}
       {state.source === 'cache' ? <Text style={styles.cached}>{copy.cacheNotice}</Text> : null}
@@ -145,7 +146,7 @@ export default function CompetitionScreen() {
             <Text style={styles.modalTitle}>{copy.pickerTitle}</Text>
             <ScrollView style={styles.optionList} showsVerticalScrollIndicator>
               {state.data.teams.map((item) => (
-                <Pressable key={item.id} onPress={() => { setTeamId(item.id); setPickerOpen(false); }} style={[styles.option, item.id === team?.id && styles.optionActive]}>
+                <Pressable accessibilityRole="radio" accessibilityState={{ checked: item.id === team?.id }} accessibilityLabel={`${item.label ?? item.name}, ${teamMeta(item)}`} key={item.id} onPress={() => { setTeamId(item.id); setPickerOpen(false); }} style={[styles.option, item.id === team?.id && styles.optionActive]}>
                   <View style={styles.optionCopy}>
                     <Text style={[styles.optionText, item.id === team?.id && styles.optionTextActive]}>{item.label ?? item.name}</Text>
                     <Text numberOfLines={2} style={styles.optionGroup}>{teamMeta(item)}</Text>
@@ -187,21 +188,26 @@ function CompetitionHero({ team, match, copy }: { team: CompetitionTeam; match?:
     </View>
     {match.competitionLabel ? <Text style={styles.heroCompetition}>{match.competitionLabel}</Text> : null}
     <Text style={styles.heroDate}>{formatHeroDate(match.date)}{match.time ? ` · ${match.time}` : ''}</Text>
-    {match.venue ? <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(match.venue ?? '')}`).catch(() => undefined)} style={styles.heroVenueLink}><Ionicons name="location-outline" size={14} color={colors.competitionSky} /><Text style={styles.heroVenue}>{match.venue}</Text></Pressable> : null}
+    {match.venue ? <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ubicación: ${match.venue}`} onPress={() => void openExternalUrl(mapsSearchUrl(match.venue as string))} style={styles.heroVenueLink}><Ionicons name="location-outline" size={14} color={colors.competitionSky} /><Text style={styles.heroVenue}>{match.venue}</Text></Pressable> : null}
   </View>;
 }
 
 function Crest({ crest, own, size, light = false }: { crest?: string; own: boolean; size: number; light?: boolean }) {
   const appContent = useAppContent();
   const source = crest?.startsWith('http') ? crest : own ? appContent.brand.logoUrl || config.logoUrl : undefined;
-  return source ? <Image source={{ uri: source }} style={{ width: size, height: size }} resizeMode="contain" /> : <View style={[styles.crestFallback, { width: size, height: size, borderRadius: size / 2 }]}><Ionicons name="shield-outline" size={size * 0.6} color={light ? colors.competitionSky : colors.competitionBlue} /></View>;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [source]);
+  return source && !failed ? <Image onError={() => setFailed(true)} source={{ uri: source }} style={{ width: size, height: size }} resizeMode="contain" /> : own ? <Image source={require('../../assets/splash.png')} style={{ width: size, height: size }} resizeMode="contain" /> : <View style={[styles.crestFallback, { width: size, height: size, borderRadius: size / 2 }]}><Ionicons name="shield-outline" size={size * 0.6} color={light ? colors.competitionSky : colors.competitionBlue} /></View>;
 }
 
-const formatHeroDate = (date: string) => new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'Europe/Madrid' }).format(new Date(`${date}T12:00:00Z`));
+const formatHeroDate = (date: string) => {
+  const parsed = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'Europe/Madrid' }).format(parsed);
+};
 
 function MatchSection({ team, matches, empty }: { team: CompetitionTeam; matches: Match[]; empty: string }) {
   return <PageSection>
-    {matches.length ? matches.map((match) => <View key={`${match.date}-${match.opponent}-${match.round}`} style={styles.match}><CompetitionMatchCard team={team} match={match} /></View>) : <Text style={styles.muted}>{empty}</Text>}
+    {matches.length ? matches.map((match, index) => <View key={`${match.round}-${match.date}-${match.opponentId ?? match.opponent}-${index}`} style={styles.match}><CompetitionMatchCard team={team} match={match} /></View>) : <Text style={styles.muted}>{empty}</Text>}
   </PageSection>;
 }
 
@@ -261,9 +267,9 @@ function TeamsMatchday({ teams, copy }: { teams: CompetitionTeam[]; copy: AppCon
         const played = lastRound == null ? [] : team.matches.filter((match) => match.round === lastRound && hasScore(match.score));
         const next = nextRound == null ? [] : team.matches.filter((match) => match.round === nextRound);
         return <View key={team.id} style={styles.teamSummary}>
-          <View style={styles.teamSummaryHeader}><View style={styles.teamBadge}><Crest crest={team.standings.find((club) => club.id === team.id)?.crest} own size={28} /></View><View style={styles.teamCopy}><Text style={styles.teamName}>{team.label ?? team.name}</Text><Text style={styles.teamGroup}>{team.group}</Text></View></View>
-          {played.length ? <><Text style={styles.roundLabel}>{copy.round} {lastRound} · {copy.played}</Text>{played.map((match) => <CompetitionMatchCard key={`played-${match.date}-${match.opponent}`} team={team} match={match} />)}</> : null}
-          {next.length ? <><Text style={styles.roundLabel}>{copy.round} {nextRound} · {copy.upcomingLabel}</Text>{next.map((match) => <CompetitionMatchCard key={`next-${match.date}-${match.opponent}`} team={team} match={match} />)}</> : null}
+          <View style={styles.teamSummaryHeader}><View style={styles.teamBadge}><Crest crest={team.standings.find((club) => club.id === team.id)?.crest} own size={28} /></View><View style={styles.teamCopy}><Text style={styles.teamName}>{team.label ?? team.name}</Text><Text style={styles.teamGroup}>{teamMeta(team)}</Text></View></View>
+          {played.length ? <><Text style={styles.roundLabel}>{copy.round} {lastRound} · {copy.played}</Text>{played.map((match, index) => <CompetitionMatchCard key={`played-${match.date}-${match.opponentId ?? match.opponent}-${index}`} team={team} match={match} />)}</> : null}
+          {next.length ? <><Text style={styles.roundLabel}>{copy.round} {nextRound} · {copy.upcomingLabel}</Text>{next.map((match, index) => <CompetitionMatchCard key={`next-${match.date}-${match.opponentId ?? match.opponent}-${index}`} team={team} match={match} />)}</> : null}
           {!played.length && !next.length ? <Text style={styles.muted}>{copy.noTeams}</Text> : null}
         </View>;
       })}

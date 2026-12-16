@@ -18,9 +18,13 @@ La configuración visible de la app puede publicarse como `app-content.json`, el
 ## Caché y fallos
 
 1. Se intenta cargar cada JSON remoto al iniciar y al volver a primer plano.
-2. Si es válido, se guarda como último estado conocido.
-3. Si falla la red, se usa la última copia válida.
-4. Si todavía no hay copia, se usa el contenido provisional empaquetado.
+2. Las peticiones tienen timeout para no dejar la pantalla bloqueada indefinidamente.
+3. Solo se aceptan respuestas que cumplen el contrato de datos; las respuestas parciales de contenido se completan con valores por defecto.
+4. Si es válido, se guarda como último estado conocido y los errores de almacenamiento no invalidan una respuesta fresca.
+5. Si falla la red, se usa la última copia válida.
+6. Si todavía no hay copia, se usa el contenido provisional empaquetado.
+
+Las respuestas antiguas no sobrescriben una actualización más reciente. Los enlaces externos se limitan a protocolos permitidos y las imágenes remotas tienen fallback visual.
 
 ## Evolución prevista
 

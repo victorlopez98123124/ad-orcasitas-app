@@ -27,6 +27,8 @@ export type AppContent = {
     noResults: string;
     noCalendar: string;
     noTeams: string;
+    localLabel: string;
+    awayLabel: string;
     round: string;
     played: string;
     upcomingLabel: string;
@@ -54,6 +56,10 @@ export type AppContent = {
     address: string;
     website: string;
     socialTitle: string;
+    socialInstagram: string;
+    socialFacebook: string;
+    socialYoutube: string;
+    websiteValue: string;
     unavailable: string;
     openErrorTitle: string;
     openErrorCopy: string;
@@ -74,5 +80,6 @@ export type AppContent = {
     indexIntro: string;
     notFound: string;
     back: string;
+    defaultLinkLabel: string;
   };
 };

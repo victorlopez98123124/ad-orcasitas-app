@@ -22,8 +22,8 @@ export default function MoreIndexScreen() {
       </PageSection>
       <View style={styles.menuCard}>
         {sections.map((section, index) => (
-          <Pressable key={section.key} onPress={() => router.push(`/more/${section.key}`)} style={[styles.row, index === sections.length - 1 && styles.lastRow]}>
-            <View style={styles.marker}><Ionicons name={section.icon as keyof typeof Ionicons.glyphMap} size={16} color={colors.red} /></View>
+          <Pressable accessibilityRole="button" accessibilityLabel={section.label} key={section.key} onPress={() => router.push(`/more/${section.key}`)} style={[styles.row, index === sections.length - 1 && styles.lastRow]}>
+            <View style={styles.marker}><Ionicons name={safeIcon(section.icon)} size={16} color={colors.red} /></View>
             <View style={styles.rowCopy}>
               <Text style={styles.rowLabel}>{section.label}</Text>
               <Text numberOfLines={1} style={styles.rowSummary}>{section.intro}</Text>
@@ -34,6 +34,10 @@ export default function MoreIndexScreen() {
       </View>
     </Screen>
   );
+}
+
+function safeIcon(value: string): keyof typeof Ionicons.glyphMap {
+  return value in Ionicons.glyphMap ? value as keyof typeof Ionicons.glyphMap : 'document-text-outline';
 }
 
 const styles = StyleSheet.create({

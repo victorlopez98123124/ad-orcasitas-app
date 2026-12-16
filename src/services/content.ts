@@ -1,27 +1,46 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { config } from '@/config';
 import { defaultClubContent } from '@/data/club';
+import { fetchRemoteJson, isRecord, readCachedJson, writeCachedJson } from '@/services/remote';
 import type { ClubContent } from '@/types/content';
 
 const isClubContent = (value: unknown): value is ClubContent => {
-  if (!value || typeof value !== 'object') return false;
+  if (!isRecord(value)) return false;
   const content = value as Partial<ClubContent>;
   return typeof content.clubName === 'string'
+    && typeof content.shortName === 'string'
+    && typeof content.motto === 'string'
     && typeof content.description === 'string'
+    && typeof content.historySummary === 'string'
     && typeof content.address === 'string'
     && typeof content.phone === 'string'
-    && typeof content.email === 'string';
+    && typeof content.email === 'string'
+    && typeof content.mapQuery === 'string'
+    && typeof content.website === 'string'
+    && isRecord(content.social)
+    && typeof content.social.instagram === 'string'
+    && typeof content.social.facebook === 'string'
+    && typeof content.social.youtube === 'string';
+};
+
+const mergeClubContent = (value: unknown): ClubContent | undefined => {
+  if (!isRecord(value)) return undefined;
+  const content = {
+    ...defaultClubContent,
+    ...value,
+    social: {
+      ...defaultClubContent.social,
+      ...(isRecord(value.social) ? value.social : {}),
+    },
+  };
+  return isClubContent(content) ? content : undefined;
 };
 
 export async function loadClubContent(): Promise<ClubContent> {
   if (config.clubContentUrl) {
     try {
-      const response = await fetch(config.clubContentUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const remote: unknown = await response.json();
-      if (isClubContent(remote)) {
-        await AsyncStorage.setItem(config.clubContentCacheKey, JSON.stringify(remote));
+      const remote = mergeClubContent(await fetchRemoteJson(config.clubContentUrl));
+      if (remote) {
+        await writeCachedJson(config.clubContentCacheKey, remote);
         return remote;
       }
     } catch {
@@ -29,10 +48,7 @@ export async function loadClubContent(): Promise<ClubContent> {
     }
   }
 
-  const cached = await AsyncStorage.getItem(config.clubContentCacheKey);
-  if (cached) {
-    const parsed: unknown = JSON.parse(cached);
-    if (isClubContent(parsed)) return parsed;
-  }
+  const cached = await readCachedJson(config.clubContentCacheKey, isClubContent);
+  if (cached) return mergeClubContent(cached) ?? defaultClubContent;
   return defaultClubContent;
 }

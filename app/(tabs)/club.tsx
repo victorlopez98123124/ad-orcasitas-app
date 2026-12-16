@@ -33,7 +33,7 @@ export default function ClubScreen() {
       <PageSection>
         <Text style={styles.sectionTitle}>{appContent.club.communityTitle}</Text>
         <View style={styles.clubCard}>
-          {appContent.club.communityParagraphs.map((paragraph) => <Text key={paragraph} style={styles.cardCopy}>{paragraph}</Text>)}
+          {appContent.club.communityParagraphs.map((paragraph, index) => <Text key={`community-${index}`} style={styles.cardCopy}>{paragraph}</Text>)}
           <View style={styles.recognition}>
             <Text style={styles.recognitionLabel}>{appContent.club.recognitionLabel}</Text>
             <Text style={styles.recognitionText}>{appContent.club.recognitionText}</Text>

@@ -61,7 +61,7 @@ requireStrings(appData.navigation, 'navigation', ['competition', 'club', 'contac
 const competition = requireStrings(appData.competition, 'competition', [
   'eyebrow', 'nextMatch', 'versus', 'noUpcoming', 'loading', 'teamFallback', 'selectTeam',
   'pickerTitle', 'resultSummary', 'previous', 'next', 'noRound', 'noResults', 'noCalendar',
-  'noTeams', 'round', 'played', 'upcomingLabel', 'refreshError', 'cacheNotice',
+  'noTeams', 'localLabel', 'awayLabel', 'round', 'played', 'upcomingLabel', 'refreshError', 'cacheNotice',
 ]);
 requireStrings(competition.menu, 'competition.menu', ['upcoming', 'standings', 'results', 'calendar', 'teams']);
 const headers = array(competition.tableHeaders, 'competition.tableHeaders');
@@ -73,12 +73,12 @@ const club = requireStrings(appData.club, 'club', [
 array(club.communityParagraphs, 'club.communityParagraphs').forEach((value, index) => string(value, `club.communityParagraphs[${index}]`));
 requireStrings(appData.contact, 'contact', [
   'eyebrow', 'title', 'copy', 'phone', 'email', 'address', 'website', 'socialTitle',
-  'unavailable', 'openErrorTitle', 'openErrorCopy',
+  'socialInstagram', 'socialFacebook', 'socialYoutube', 'websiteValue', 'unavailable', 'openErrorTitle', 'openErrorCopy',
 ]);
 requireStrings(appData.history, 'history', [
   'eyebrow', 'title', 'foundedYear', 'featureMark', 'featureTitle', 'featureCopy', 'nextTitle', 'nextCopy',
 ]);
-requireStrings(appData.more, 'more', ['eyebrow', 'indexTitle', 'indexIntro', 'notFound', 'back']);
+requireStrings(appData.more, 'more', ['eyebrow', 'indexTitle', 'indexIntro', 'notFound', 'back', 'defaultLinkLabel']);
 
 const clubContent = readJson('docs/club-content.json');
 const clubData = requireStrings(clubContent, 'club-content.json', [

@@ -1,6 +1,6 @@
 export const config = {
   logoUrl:
-    'https://www.adorcasitas.es/wp-content/uploads/go-x/u/b43e5aed-5d2a-4c08-99ae-ac106eb688bd/w192,h192,rtfit,bg,el1,ex1,fpng/image.png?v=1797275653936',
+    'https://www.adorcasitas.es/wp-content/uploads/go-x/u/b43e5aed-5d2a-4c08-99ae-ac106eb688bd/image.png',
   competitionUrl:
     process.env.EXPO_PUBLIC_COMPETITION_URL ??
     'https://competicion-ad-orcasitas.pages.dev/data.json',
@@ -13,6 +13,7 @@ export const config = {
   moreContentUrl:
     process.env.EXPO_PUBLIC_MORE_CONTENT_URL ??
     'https://victorlopez98123124.github.io/ad-orcasitas-app/more-content.json',
+  remoteTimeoutMs: 8000,
   appContentCacheKey: '@ad-orcasitas/app-content-v1',
   competitionCacheKey: '@ad-orcasitas/competition-data-v1',
   clubContentCacheKey: '@ad-orcasitas/club-content-v1',

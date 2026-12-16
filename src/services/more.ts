@@ -1,10 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { config } from '@/config';
 import { moreSections, type MoreAction, type MoreContent, type MoreMedia, type MoreSection } from '@/data/more';
+import { fetchRemoteJson, isRecord, readCachedJson, writeCachedJson } from '@/services/remote';
 
 const isSponsor = (value: unknown) => {
-  if (!value || typeof value !== 'object') return false;
+  if (!isRecord(value)) return false;
   const sponsor = value as { id?: unknown; name?: unknown; description?: unknown; benefits?: unknown; logoUrl?: unknown };
   return typeof sponsor.id === 'string'
     && typeof sponsor.name === 'string'
@@ -17,13 +16,13 @@ const isSponsor = (value: unknown) => {
 };
 
 const isMoreMedia = (value: unknown): value is MoreMedia => {
-  if (!value || typeof value !== 'object') return false;
+  if (!isRecord(value)) return false;
   const media = value as Partial<MoreMedia>;
   return typeof media.id === 'string' && typeof media.url === 'string' && typeof media.caption === 'string';
 };
 
 const isMoreAction = (value: unknown): value is MoreAction => {
-  if (!value || typeof value !== 'object') return false;
+  if (!isRecord(value)) return false;
   const action = value as Partial<MoreAction>;
   return typeof action.id === 'string'
     && typeof action.label === 'string'
@@ -32,10 +31,11 @@ const isMoreAction = (value: unknown): value is MoreAction => {
 };
 
 const isMoreSection = (value: unknown): value is MoreSection => {
-  if (!value || typeof value !== 'object') return false;
+  if (!isRecord(value)) return false;
   const section = value as Partial<MoreSection>;
   return typeof section.key === 'string'
     && typeof section.label === 'string'
+    && typeof section.icon === 'string'
     && typeof section.title === 'string'
     && typeof section.intro === 'string'
     && Array.isArray(section.paragraphs)
@@ -47,19 +47,30 @@ const isMoreSection = (value: unknown): value is MoreSection => {
 };
 
 const isMoreContent = (value: unknown): value is MoreContent => {
-  if (!value || typeof value !== 'object') return false;
+  if (!isRecord(value)) return false;
   const content = value as Partial<MoreContent>;
   return Array.isArray(content.sections) && content.sections.every(isMoreSection);
+};
+
+const mergeMoreContent = (value: unknown): MoreContent | undefined => {
+  if (!isRecord(value) || !Array.isArray(value.sections)) return undefined;
+  const sections = value.sections.map((section) => {
+    if (!isRecord(section)) return section;
+    return {
+      ...section,
+      icon: typeof section.icon === 'string' && section.icon.trim() ? section.icon : 'document-text-outline',
+    };
+  });
+  const merged = { ...value, sections };
+  return isMoreContent(merged) ? merged : undefined;
 };
 
 export async function loadMoreContent(): Promise<MoreContent> {
   if (config.moreContentUrl) {
     try {
-      const response = await fetch(config.moreContentUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const remote: unknown = await response.json();
-      if (isMoreContent(remote)) {
-        await AsyncStorage.setItem(config.moreContentCacheKey, JSON.stringify(remote));
+      const remote = mergeMoreContent(await fetchRemoteJson(config.moreContentUrl));
+      if (remote) {
+        await writeCachedJson(config.moreContentCacheKey, remote);
         return remote;
       }
     } catch {
@@ -67,15 +78,8 @@ export async function loadMoreContent(): Promise<MoreContent> {
     }
   }
 
-  const cached = await AsyncStorage.getItem(config.moreContentCacheKey);
-  if (cached) {
-    try {
-      const parsed: unknown = JSON.parse(cached);
-      if (isMoreContent(parsed)) return parsed;
-    } catch {
-      // Ignore malformed cached content and use the bundled fallback.
-    }
-  }
+  const cached = await readCachedJson(config.moreContentCacheKey, isMoreContent);
+  if (cached) return mergeMoreContent(cached) ?? { sections: moreSections };
 
   return { sections: moreSections };
 }

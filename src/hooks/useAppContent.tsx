@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { AppState } from 'react-native';
 
 import { defaultAppContent } from '@/data/app';
@@ -9,19 +9,23 @@ const AppContentContext = createContext<AppContent>(defaultAppContent);
 
 export function AppContentProvider({ children }: PropsWithChildren) {
   const [content, setContent] = useState<AppContent>(defaultAppContent);
+  const mounted = useRef(false);
+  const requestId = useRef(0);
 
   useEffect(() => {
-    let active = true;
+    mounted.current = true;
     const refresh = async () => {
+      const currentRequest = ++requestId.current;
       const remote = await loadAppContent();
-      if (active) setContent(remote);
+      if (mounted.current && currentRequest === requestId.current) setContent(remote);
     };
     void refresh();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void refresh();
     });
     return () => {
-      active = false;
+      mounted.current = false;
+      requestId.current += 1;
       subscription.remove();
     };
   }, []);

@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppContent } from '@/hooks/useAppContent';
+import { mapsSearchUrl, openExternalUrl } from '@/services/links';
 import type { CompetitionTeam, Match } from '@/types/competition';
 import { colors, fonts, radius, spacing } from '@/theme';
+import { useEffect, useState } from 'react';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
   day: 'numeric',
@@ -11,7 +13,10 @@ const dateFormatter = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid',
 });
 
-const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T12:00:00Z`));
+const formatDate = (date: string) => {
+  const parsed = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? date : dateFormatter.format(parsed);
+};
 
 export type FixtureTeam = { id?: number; name: string; crest?: string };
 
@@ -30,13 +35,13 @@ export function CompetitionMatchCard({
   const hasScore = Array.isArray(match.score) && match.score.length === 2;
   const own = team?.standings.find((club) => club.id === team.id);
   const opponent = team?.standings.find((club) => club.id === match.opponentId || club.name === match.opponent);
-  const fallbackHome = match.home ? { id: team?.id, name: team?.name ?? 'A.D. Orcasitas', crest: own?.crest } : { id: match.opponentId, name: match.opponent, crest: opponent?.crest };
-  const fallbackAway = match.home ? { id: match.opponentId, name: match.opponent, crest: opponent?.crest } : { id: team?.id, name: team?.name ?? 'A.D. Orcasitas', crest: own?.crest };
+  const fallbackHome = match.home ? { id: team?.id, name: team?.name ?? appContent.brand.shortName, crest: own?.crest } : { id: match.opponentId, name: match.opponent, crest: opponent?.crest };
+  const fallbackAway = match.home ? { id: match.opponentId, name: match.opponent, crest: opponent?.crest } : { id: team?.id, name: team?.name ?? appContent.brand.shortName, crest: own?.crest };
   const home = homeTeam ?? fallbackHome;
   const away = awayTeam ?? fallbackAway;
   const homeIsOwn = team?.id != null && home.id === team.id;
   const awayIsOwn = team?.id != null && away.id === team.id;
-  const mapsUrl = match.venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(match.venue)}` : undefined;
+  const mapsUrl = match.venue ? mapsSearchUrl(match.venue) : undefined;
 
   return (
     <View style={styles.row}>
@@ -53,7 +58,7 @@ export function CompetitionMatchCard({
       </View>
       <View style={styles.details}>
         <View style={styles.metaItem}><Ionicons name="calendar-outline" size={13} color={colors.competitionBlue} /><Text style={styles.detail}>{formatDate(match.date)}{match.time ? ` · ${match.time}` : ''}</Text></View>
-        {mapsUrl ? <Pressable onPress={() => void Linking.openURL(mapsUrl).catch(() => undefined)} style={styles.metaItem}><Ionicons name="location-outline" size={13} color={colors.competitionBlue} /><Text style={styles.venue} numberOfLines={2}>{match.venue}</Text></Pressable> : <View style={styles.metaItem}><Ionicons name="flag-outline" size={13} color={colors.competitionBlue} /><Text style={styles.detail}>{match.home ? 'Local' : 'Visitante'}</Text></View>}
+        {mapsUrl ? <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ubicación: ${match.venue}`} onPress={() => void openExternalUrl(mapsUrl)} style={styles.metaItem}><Ionicons name="location-outline" size={13} color={colors.competitionBlue} /><Text style={styles.venue} numberOfLines={2}>{match.venue}</Text></Pressable> : <View style={styles.metaItem}><Ionicons name="flag-outline" size={13} color={colors.competitionBlue} /><Text style={styles.detail}>{match.home ? appContent.competition.localLabel : appContent.competition.awayLabel}</Text></View>}
       </View>
     </View>
   );
@@ -61,7 +66,9 @@ export function CompetitionMatchCard({
 
 function Crest({ crest, own, size, logoUrl }: { crest?: string; own: boolean; size: number; logoUrl: string }) {
   const source = crest?.startsWith('http') ? crest : own ? logoUrl : undefined;
-  return source ? <Image source={{ uri: source }} style={{ width: size, height: size }} resizeMode="contain" /> : <View style={[styles.crestFallback, { width: size, height: size, borderRadius: size / 2 }]}><Ionicons name="shield-outline" size={size * 0.65} color={colors.competitionBlue} /></View>;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [source]);
+  return source && !failed ? <Image onError={() => setFailed(true)} source={{ uri: source }} style={{ width: size, height: size }} resizeMode="contain" /> : own ? <Image source={require('../../assets/splash.png')} style={{ width: size, height: size }} resizeMode="contain" /> : <View style={[styles.crestFallback, { width: size, height: size, borderRadius: size / 2 }]}><Ionicons name="shield-outline" size={size * 0.65} color={colors.competitionBlue} /></View>;
 }
 
 const styles = StyleSheet.create({

@@ -1,29 +1,29 @@
 import { AppState } from 'react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { moreSections, type MoreSection } from '@/data/more';
 import { loadMoreContent } from '@/services/more';
 
 export function useMoreContent() {
   const [sections, setSections] = useState<readonly MoreSection[]>(moreSections);
+  const mounted = useRef(false);
+  const requestId = useRef(0);
 
   const refresh = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     const content = await loadMoreContent();
-    setSections(content.sections);
+    if (mounted.current && currentRequest === requestId.current) setSections(content.sections);
   }, []);
 
   useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const content = await loadMoreContent();
-      if (active) setSections(content.sections);
-    };
-    void load();
+    mounted.current = true;
+    void refresh();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void refresh();
     });
     return () => {
-      active = false;
+      mounted.current = false;
+      requestId.current += 1;
       subscription.remove();
     };
   }, [refresh]);

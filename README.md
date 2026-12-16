@@ -41,6 +41,8 @@ Los JSON publicados deben mantener la forma descrita en `src/types/app.ts`, `src
 
 La app consulta estas fuentes al iniciar y al volver a primer plano, guarda la última versión válida y la utiliza si no hay conexión. Así se pueden cambiar contenidos, datos deportivos, logos, patrocinadores, enlaces y textos sin pasar por App Store o Google Play.
 
+Las respuestas remotas se validan, tienen un timeout de seguridad y completan los campos opcionales con valores locales. La app también protege la caché ante JSON corrupto, evita que una respuesta antigua sobrescriba una más reciente y ofrece fallbacks para enlaces e imágenes que no estén disponibles.
+
 La app consume datos y contenido, nunca código ejecutable remoto. Las nuevas funciones nativas seguirán requiriendo una versión publicada de la app.
 
 Para el recorrido de prueba con Expo Go, consulta [`docs/expo-go-checklist.md`](docs/expo-go-checklist.md). Los JSON de GitHub Pages se validan automáticamente con GitHub Actions antes de aceptar cambios.
