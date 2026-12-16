@@ -1,0 +1,31 @@
+name: Validate content
+
+on:
+  push:
+    paths:
+      - 'docs/*.json'
+      - 'content/*.json'
+      - 'scripts/validate-content.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/validate-content.yml'
+  pull_request:
+    paths:
+      - 'docs/*.json'
+      - 'content/*.json'
+      - 'scripts/validate-content.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/validate-content.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:content

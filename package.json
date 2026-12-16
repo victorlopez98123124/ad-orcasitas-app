@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "validate:content": "node scripts/validate-content.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "^0.4.1",
