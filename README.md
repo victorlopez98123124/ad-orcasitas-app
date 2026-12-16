@@ -34,7 +34,7 @@ Se puede cambiar con `EXPO_PUBLIC_COMPETITION_URL`. El repositorio incluye una p
 - `https://victorlopez98123124.github.io/ad-orcasitas-app/club-content.json`
 - `https://victorlopez98123124.github.io/ad-orcasitas-app/more-content.json`
 
-Para conectar una build con esas fuentes, define `EXPO_PUBLIC_APP_CONTENT_URL`, `EXPO_PUBLIC_CLUB_CONTENT_URL` y `EXPO_PUBLIC_MORE_CONTENT_URL` con esas URLs. Ahí se pueden cambiar el nombre, logo, pestañas, textos de interfaz, competición, Club, Contacto, Historia, patrocinadores, Partido ELA, página solidaria, aviso legal y política de privacidad.
+La app ya usa esas tres URLs por defecto. Las variables `EXPO_PUBLIC_APP_CONTENT_URL`, `EXPO_PUBLIC_CLUB_CONTENT_URL` y `EXPO_PUBLIC_MORE_CONTENT_URL` permiten sustituirlas por otro alojamiento si el club lo necesita. Ahí se pueden cambiar el nombre, logo, pestañas, textos de interfaz, competición, Club, Contacto, Historia, patrocinadores, Partido ELA, página solidaria, aviso legal y política de privacidad.
 
 Los JSON publicados deben mantener la forma descrita en `src/types/app.ts`, `src/types/content.ts` y `src/data/more.ts`. Para añadir o quitar una sección de “Más”, edita el array `sections`; para añadir o quitar un patrocinador, edita el array `sponsors`.
 
