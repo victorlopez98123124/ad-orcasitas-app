@@ -41,3 +41,9 @@ Los JSON publicados deben mantener la forma descrita en `src/types/app.ts`, `src
 La app consulta estas fuentes al iniciar y al volver a primer plano, guarda la última versión válida y la utiliza si no hay conexión. Así se pueden cambiar contenidos, datos deportivos, logos, patrocinadores, enlaces y textos sin pasar por App Store o Google Play.
 
 La app consume datos y contenido, nunca código ejecutable remoto. Las nuevas funciones nativas seguirán requiriendo una versión publicada de la app.
+
+## Identidad y builds
+
+La configuración nativa ya incluye el escudo oficial como icono, splash screen y foreground del icono adaptativo de Android. El fondo usa el azul `#112548` definido en el tema de la app. Los archivos están en `assets/` y la configuración en `app.json`.
+
+También queda preparado `eas.json` con perfiles `development`, `preview` y `production`. Para generar una build real todavía hace falta iniciar sesión en una cuenta Expo/EAS y, para publicar, configurar las cuentas y credenciales de Apple Developer y Google Play Console.

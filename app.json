@@ -3,15 +3,26 @@
     "name": "A.D. Orcasitas",
     "slug": "ad-orcasitas-app",
     "version": "0.1.0",
+    "description": "Aplicación oficial de la Agrupación Deportiva Orcasitas.",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "adorcasitas",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#112548"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "es.adorcasitas.app"
     },
     "android": {
-      "package": "es.adorcasitas.app"
+      "package": "es.adorcasitas.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#112548"
+      }
     },
     "web": {
       "bundler": "metro",
