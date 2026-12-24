@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Administración · A.D. Orcasitas</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section id="login-view" class="panel login-panel" aria-labelledby="login-title">
+        <div class="crest-mark">AD</div>
+        <p class="eyebrow">A.D. ORCASITAS</p>
+        <h1 id="login-title">Panel de administración</h1>
+        <p>Gestiona el contenido que la app actualiza en caliente. Solo las cuentas autorizadas pueden acceder.</p>
+        <a class="button primary" href="/auth/login">Entrar con GitHub</a>
+        <p id="login-error" class="message error" hidden></p>
+      </section>
+
+      <section id="app-view" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">A.D. ORCASITAS</p>
+            <h1>Contenido de la app</h1>
+          </div>
+          <div class="account-actions">
+            <span id="user-name" class="user-name"></span>
+            <button id="logout" class="button secondary" type="button">Cerrar sesión</button>
+          </div>
+        </header>
+
+        <section class="panel intro-panel">
+          <div>
+            <h2>Edición remota</h2>
+            <p>Los cambios publicados se cargan al iniciar la app o al volver a primer plano. GitHub conserva el historial de cada modificación.</p>
+          </div>
+          <button id="reload" class="button secondary" type="button">Recargar</button>
+        </section>
+
+        <section class="panel editor-panel" aria-labelledby="editor-title">
+          <div class="editor-heading">
+            <div>
+              <p class="eyebrow">FUENTE EDITABLE</p>
+              <h2 id="editor-title">Configuración y contenido</h2>
+            </div>
+            <span id="file-status" class="status">Sin cambios</span>
+          </div>
+
+          <nav id="file-tabs" class="file-tabs" aria-label="Archivos editables">
+            <button class="file-tab active" data-file="app-content.json" type="button">App</button>
+            <button class="file-tab" data-file="club-content.json" type="button">Club y contacto</button>
+            <button class="file-tab" data-file="more-content.json" type="button">Más y patrocinadores</button>
+          </nav>
+
+          <label class="sr-only" for="editor">Contenido JSON</label>
+          <textarea id="editor" spellcheck="false" autocomplete="off" aria-describedby="editor-help"></textarea>
+          <p id="editor-help" class="help">Edita únicamente JSON válido. El botón Guardar valida el contenido antes de crear el commit.</p>
+          <div class="editor-actions">
+            <input id="commit-message" type="text" maxlength="120" value="Actualización de contenido desde el panel" aria-label="Mensaje del cambio" />
+            <button id="save" class="button primary" type="button">Validar y publicar</button>
+          </div>
+          <p id="message" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <footer class="footer">Panel privado · El código de acceso no se guarda en la aplicación móvil.</footer>
+      </section>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

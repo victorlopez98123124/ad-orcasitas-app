@@ -52,3 +52,7 @@ Para el recorrido de prueba con Expo Go, consulta [`docs/expo-go-checklist.md`](
 La configuración nativa ya incluye el escudo oficial como icono, splash screen y foreground del icono adaptativo de Android. El fondo usa el azul `#112548` definido en el tema de la app. Los archivos están en `assets/` y la configuración en `app.json`.
 
 También queda preparado `eas.json` con perfiles `development`, `preview` y `production`. Para generar una build real todavía hace falta iniciar sesión en una cuenta Expo/EAS y, para publicar, configurar las cuentas y credenciales de Apple Developer y Google Play Console.
+
+## Panel de administración
+
+La primera versión del panel privado está en [`admin-panel/`](admin-panel/). Está preparada para desplegarse gratis como Cloudflare Worker con assets estáticos, autenticación de GitHub y escritura segura de los tres JSON editables. La configuración de Cloudflare, OAuth y secretos está documentada en [`admin-panel/README.md`](admin-panel/README.md).

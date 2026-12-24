@@ -1,0 +1,12 @@
+name = "ad-orcasitas-admin"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+GITHUB_REPO_OWNER = "victorlopez98123124"
+GITHUB_REPO_NAME = "ad-orcasitas-app"
+
+[assets]
+directory = "./admin"
+binding = "ASSETS"
