@@ -1,10 +1,30 @@
 const files = ['app-content.json', 'club-content.json', 'more-content.json'];
 const state = { currentFile: files[0], documents: {} };
 
+const labels = {
+  brand: 'Marca', navigation: 'Navegación', competition: 'Competición', club: 'Club', contact: 'Contacto', history: 'Historia', more: 'Más',
+  sections: 'Secciones', sponsors: 'Patrocinadores', media: 'Imágenes', actions: 'Enlaces y acciones', paragraphs: 'Párrafos', benefits: 'Beneficios', social: 'Redes sociales',
+  title: 'Título', shortName: 'Nombre corto', logoUrl: 'URL del escudo o logo', key: 'Identificador', label: 'Nombre visible', icon: 'Icono', intro: 'Introducción', description: 'Descripción',
+  copy: 'Texto', summary: 'Resumen', highlight: 'Destacado', name: 'Nombre', linkUrl: 'URL del enlace', linkLabel: 'Texto del enlace', caption: 'Pie de imagen', url: 'URL',
+  clubName: 'Nombre del club', motto: 'Lema', historySummary: 'Resumen de historia', address: 'Dirección', mapQuery: 'Dirección para Maps', phone: 'Teléfono', email: 'Correo electrónico', website: 'Web oficial',
+  eyebrow: 'Antetítulo', foundedYear: 'Año de fundación', historyTitle: 'Título de historia', historyCardTitle: 'Título de tarjeta', communityTitle: 'Título de comunidad', communityParagraphs: 'Textos de comunidad',
+  recognitionLabel: 'Etiqueta de reconocimiento', recognitionText: 'Texto de reconocimiento', versus: 'Texto VS', nextMatch: 'Título de próximo partido', noUpcoming: 'Sin próximo partido', loading: 'Cargando', teamFallback: 'Equipo por defecto',
+  selectTeam: 'Seleccionar equipo', pickerTitle: 'Título del selector', resultSummary: 'Resumen de resultados', previous: 'Anterior', next: 'Siguiente', noRound: 'Sin jornada', noResults: 'Sin resultados', noCalendar: 'Sin calendario', noTeams: 'Sin equipos',
+  localLabel: 'Etiqueta local', awayLabel: 'Etiqueta visitante', round: 'Jornada', played: 'Resultados', upcomingLabel: 'Próximos partidos', refreshError: 'Error de actualización', cacheNotice: 'Aviso de caché', tableHeaders: 'Cabeceras de clasificación',
+  socialInstagram: 'Texto de Instagram', socialFacebook: 'Texto de Facebook', socialYoutube: 'Texto de YouTube', websiteValue: 'Texto de web', socialTitle: 'Título de redes', unavailable: 'No disponible',
+  openErrorTitle: 'Título de error al abrir', openErrorCopy: 'Texto de error al abrir', featureMark: 'Marca destacada', featureTitle: 'Título destacado', featureCopy: 'Texto destacado', nextTitle: 'Título siguiente', nextCopy: 'Texto siguiente',
+  indexTitle: 'Título del índice', indexIntro: 'Introducción del índice', notFound: 'Sección no encontrada', back: 'Volver', defaultLinkLabel: 'Texto de enlace por defecto'
+};
+
+const stateFor = (file) => state.documents[file];
+const labelFor = (key) => labels[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase());
+
 const loginView = document.querySelector('#login-view');
 const appView = document.querySelector('#app-view');
 const loginError = document.querySelector('#login-error');
 const editor = document.querySelector('#editor');
+const visualForm = document.querySelector('#visual-form');
+const applyJsonButton = document.querySelector('#apply-json');
 const message = document.querySelector('#message');
 const fileStatus = document.querySelector('#file-status');
 const saveButton = document.querySelector('#save');
@@ -20,6 +40,7 @@ function setMessage(text = '', type = '') {
 function setBusy(isBusy) {
   saveButton.disabled = isBusy;
   reloadButton.disabled = isBusy;
+  applyJsonButton.disabled = isBusy;
   saveButton.textContent = isBusy ? 'Publicando…' : 'Validar y publicar';
 }
 
@@ -47,18 +68,143 @@ function showApp(user) {
   document.querySelector('#user-name').textContent = `@${user.login}`;
 }
 
+function getAt(root, path) {
+  return path.reduce((value, part) => value?.[part], root);
+}
+
+function setAt(root, path, value) {
+  const parent = getAt(root, path.slice(0, -1));
+  parent[path[path.length - 1]] = value;
+}
+
+function emptyForArray(key) {
+  if (key === 'sections') return { key: 'nueva-seccion', label: 'Nueva sección', icon: 'document-text-outline', title: '', intro: '', paragraphs: [], highlight: '', sponsors: [], media: [], actions: [] };
+  if (key === 'sponsors') return { id: 'nuevo-patrocinador', name: '', logoUrl: '', linkUrl: '', linkLabel: '', description: '', benefits: [] };
+  if (key === 'media') return { id: 'nueva-imagen', url: '', caption: '' };
+  if (key === 'actions') return { id: 'nuevo-enlace', label: '', url: '', icon: 'open-outline' };
+  return '';
+}
+
+function inputType(key) {
+  if (/email/i.test(key)) return 'email';
+  if (/phone|tel/i.test(key)) return 'tel';
+  if (/url|website|logo|link/i.test(key)) return 'url';
+  return 'text';
+}
+
+function isLongText(key) {
+  return /copy|description|paragraph|intro|summary|highlight|text|motto/i.test(key);
+}
+
+function syncEditor() {
+  const documentState = stateFor(state.currentFile);
+  if (documentState) editor.value = `${JSON.stringify(documentState.data, null, 2)}\n`;
+}
+
+function makeInput(key, value, path) {
+  const wrapper = document.createElement('label');
+  wrapper.className = 'form-group';
+  const title = document.createElement('span');
+  title.className = 'form-label';
+  title.textContent = labelFor(key);
+  const field = document.createElement(isLongText(key) ? 'textarea' : 'input');
+  field.className = `form-input${isLongText(key) ? ' multiline' : ''}`;
+  if (field.tagName === 'INPUT') field.type = inputType(key);
+  field.value = value ?? '';
+  field.addEventListener('input', () => {
+    const documentState = stateFor(state.currentFile);
+    if (documentState) {
+      setAt(documentState.data, path, field.value);
+      syncEditor();
+    }
+  });
+  wrapper.append(title, field);
+  return wrapper;
+}
+
+function renderArray(parent, key, value, path) {
+  const section = document.createElement('section');
+  section.className = 'array-editor';
+  const heading = document.createElement('div');
+  heading.className = 'array-heading';
+  const title = document.createElement('h3');
+  title.textContent = labelFor(key);
+  const add = document.createElement('button');
+  add.className = 'add-item';
+  add.type = 'button';
+  add.textContent = '+ Añadir';
+  add.addEventListener('click', () => {
+    const documentState = stateFor(state.currentFile);
+    getAt(documentState.data, path).push(emptyForArray(key));
+    renderVisualForm();
+    syncEditor();
+  });
+  heading.append(title, add);
+  section.append(heading);
+
+  const items = document.createElement('div');
+  items.className = 'array-items';
+  if (!value.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-array';
+    empty.textContent = 'Todavía no hay elementos.';
+    items.append(empty);
+  }
+  value.forEach((item, index) => {
+    const itemBox = document.createElement('article');
+    itemBox.className = 'array-item';
+    const remove = document.createElement('button');
+    remove.className = 'remove-item';
+    remove.type = 'button';
+    remove.textContent = 'Eliminar';
+    remove.addEventListener('click', () => {
+      const documentState = stateFor(state.currentFile);
+      getAt(documentState.data, path).splice(index, 1);
+      renderVisualForm();
+      syncEditor();
+    });
+    itemBox.append(remove);
+    renderNode(itemBox, item, [...path, index], `${labelFor(key)} ${index + 1}`);
+    items.append(itemBox);
+  });
+  section.append(items);
+  parent.append(section);
+}
+
+function renderNode(parent, value, path, key) {
+  if (Array.isArray(value)) return renderArray(parent, key, value, path);
+  if (value && typeof value === 'object') {
+    const fieldset = document.createElement('fieldset');
+    fieldset.className = 'form-fieldset';
+    const legend = document.createElement('legend');
+    legend.textContent = labelFor(key);
+    fieldset.append(legend);
+    Object.entries(value).forEach(([childKey, childValue]) => renderNode(fieldset, childValue, [...path, childKey], childKey));
+    parent.append(fieldset);
+    return;
+  }
+  parent.append(makeInput(key, value, path));
+}
+
+function renderVisualForm() {
+  visualForm.replaceChildren();
+  const documentState = stateFor(state.currentFile);
+  if (documentState) renderNode(visualForm, documentState.data, [], state.currentFile.replace('.json', ''));
+}
+
 function setEditorFromState() {
-  const documentState = state.documents[state.currentFile];
-  editor.value = documentState?.text ?? '';
+  const documentState = stateFor(state.currentFile);
+  editor.value = documentState ? `${JSON.stringify(documentState.data, null, 2)}\n` : '';
   fileStatus.textContent = documentState ? `Último commit: ${documentState.sha.slice(0, 7)}` : 'Sin cargar';
   fileStatus.className = 'status';
   document.querySelectorAll('.file-tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.file === state.currentFile));
+  renderVisualForm();
   setMessage('');
 }
 
 async function loadFile(file) {
   const payload = await request(`/api/content/${encodeURIComponent(file)}`);
-  state.documents[file] = { text: JSON.stringify(payload.data, null, 2), sha: payload.sha };
+  state.documents[file] = { data: payload.data, sha: payload.sha };
 }
 
 async function loadAll() {
@@ -76,21 +222,27 @@ async function loadAll() {
   }
 }
 
-async function saveCurrent() {
+function applyAdvancedJson() {
   let parsed;
   try {
     parsed = JSON.parse(editor.value);
   } catch (error) {
-    fileStatus.textContent = 'JSON no válido';
-    fileStatus.className = 'status error';
-    setMessage(`No se puede publicar: ${error.message}`, 'error');
+    setMessage(`No se puede aplicar: ${error.message}`, 'error');
     return;
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     setMessage('El contenido debe ser un objeto JSON.', 'error');
     return;
   }
+  stateFor(state.currentFile).data = parsed;
+  renderVisualForm();
+  syncEditor();
+  setMessage('JSON aplicado al formulario. Revisa el contenido antes de publicar.', 'success');
+}
 
+async function saveCurrent() {
+  const documentState = stateFor(state.currentFile);
+  if (!documentState) return setMessage('Carga el contenido antes de publicar.', 'error');
   setBusy(true);
   setMessage('Validando y publicando…');
   try {
@@ -98,12 +250,12 @@ async function saveCurrent() {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        sha: state.documents[state.currentFile].sha,
-        content: `${JSON.stringify(parsed, null, 2)}\n`,
+        sha: documentState.sha,
+        content: `${JSON.stringify(documentState.data, null, 2)}\n`,
         message: commitMessage.value.trim() || `Actualización de ${state.currentFile}`,
       }),
     });
-    state.documents[state.currentFile] = { text: `${JSON.stringify(parsed, null, 2)}\n`, sha: payload.sha };
+    documentState.sha = payload.sha;
     setEditorFromState();
     setMessage('Publicado correctamente. GitHub Pages actualizará el contenido tras su despliegue.', 'success');
   } catch (error) {
@@ -121,6 +273,7 @@ document.querySelectorAll('.file-tab').forEach((tab) => tab.addEventListener('cl
 }));
 saveButton.addEventListener('click', saveCurrent);
 reloadButton.addEventListener('click', loadAll);
+applyJsonButton.addEventListener('click', applyAdvancedJson);
 logoutButton.addEventListener('click', async () => {
   await fetch('/auth/logout', { method: 'POST' });
   showLogin();

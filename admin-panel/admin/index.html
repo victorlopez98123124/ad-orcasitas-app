@@ -53,9 +53,14 @@
             <button class="file-tab" data-file="more-content.json" type="button">Más y patrocinadores</button>
           </nav>
 
-          <label class="sr-only" for="editor">Contenido JSON</label>
-          <textarea id="editor" spellcheck="false" autocomplete="off" aria-describedby="editor-help"></textarea>
-          <p id="editor-help" class="help">Edita únicamente JSON válido. El botón Guardar valida el contenido antes de crear el commit.</p>
+          <div id="visual-form" class="visual-form" aria-live="polite"></div>
+          <details class="advanced-editor">
+            <summary>Opciones avanzadas: ver o editar JSON</summary>
+            <label class="sr-only" for="editor">Contenido JSON</label>
+            <textarea id="editor" spellcheck="false" autocomplete="off" aria-describedby="editor-help"></textarea>
+            <p id="editor-help" class="help">Úsalo solo si necesitas modificar una estructura especial. Pulsa “Aplicar JSON” para cargarlo en el formulario.</p>
+            <button id="apply-json" class="button secondary" type="button">Aplicar JSON al formulario</button>
+          </details>
           <div class="editor-actions">
             <input id="commit-message" type="text" maxlength="120" value="Actualización de contenido desde el panel" aria-label="Mensaje del cambio" />
             <button id="save" class="button primary" type="button">Validar y publicar</button>

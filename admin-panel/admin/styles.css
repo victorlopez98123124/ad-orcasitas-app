@@ -45,6 +45,27 @@ p { color: var(--muted); }
 .file-tab.active { border-bottom-color: var(--yellow); color: var(--navy); }
 textarea { display: block; width: 100%; min-height: 560px; resize: vertical; border: 1px solid #cbd6e4; border-radius: 10px; background: #0f1d32; color: #e8f2ff; padding: 16px; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
 textarea:focus, input:focus, button:focus-visible, a:focus-visible { outline: 3px solid rgba(237, 196, 46, .55); outline-offset: 2px; }
+.visual-form { display: grid; gap: 16px; }
+.form-group, .form-fieldset, .array-editor { border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; padding: 16px; }
+.form-fieldset { display: grid; gap: 12px; }
+.form-fieldset > legend { padding: 0 6px; color: var(--navy); font-size: 16px; font-weight: 800; }
+.form-fieldset .form-fieldset { background: var(--white); }
+.form-label { display: block; margin-bottom: 5px; color: var(--navy); font-size: 13px; font-weight: 700; }
+.form-input { width: 100%; border: 1px solid #cbd6e4; border-radius: 8px; background: var(--white); padding: 9px 11px; color: var(--ink); }
+.form-input.multiline { min-height: 82px; resize: vertical; }
+.array-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.array-heading h3 { margin: 0; color: var(--navy); font-size: 15px; }
+.array-items { display: grid; gap: 10px; }
+.array-item { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--white); padding: 14px; }
+.array-item > .form-fieldset { border: 0; padding: 0; background: transparent; }
+.array-item > .form-fieldset > legend { font-size: 14px; }
+.remove-item { position: absolute; top: 10px; right: 10px; border: 0; border-radius: 6px; background: #fff0ef; color: var(--danger); padding: 5px 8px; cursor: pointer; font-size: 12px; font-weight: 700; }
+.add-item { border: 1px dashed #9bb0c6; border-radius: 7px; background: var(--white); color: var(--navy); padding: 7px 10px; cursor: pointer; font-size: 12px; font-weight: 700; }
+.empty-array { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.advanced-editor { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+.advanced-editor summary { color: var(--navy); cursor: pointer; font-size: 13px; font-weight: 700; }
+.advanced-editor textarea { min-height: 360px; margin-top: 14px; }
+.advanced-editor .button { margin-top: 2px; }
 .help { margin: 10px 0 16px; font-size: 13px; }
 .editor-actions { display: flex; justify-content: flex-end; gap: 10px; }
 input[type="text"] { min-width: 280px; border: 1px solid #cbd6e4; border-radius: 8px; padding: 9px 12px; color: var(--ink); }

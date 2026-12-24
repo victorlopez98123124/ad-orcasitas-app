@@ -4,11 +4,13 @@ Panel web privado para editar `docs/app-content.json`, `docs/club-content.json` 
 
 ## Arquitectura
 
-- `admin/`: interfaz estática servida por Cloudflare Workers Assets.
+- `admin/`: interfaz estática servida por Cloudflare Workers Assets, con formularios visuales para editar textos, secciones, patrocinadores, imágenes y enlaces.
 - `worker/index.js`: autenticación GitHub, sesiones firmadas y API de lectura/escritura.
 - GitHub: almacenamiento, historial y publicación posterior mediante GitHub Pages.
 
 El panel no se debe desplegar con un token dentro de `admin/app.js`. El token de GitHub se guarda como secreto del Worker.
+
+La edición normal se hace desde los formularios. El acordeón de opciones avanzadas permite revisar o aplicar el JSON completo cuando se necesite una estructura especial. Los botones de añadir y eliminar sirven para gestionar listas como secciones, patrocinadores, beneficios, imágenes y acciones.
 
 ## Configuración necesaria
 
