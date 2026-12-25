@@ -10,7 +10,9 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "export:web": "expo export --platform web",
-    "validate:content": "node scripts/validate-content.mjs"
+    "validate:content": "node scripts/validate-content.mjs",
+    "test:admin": "node scripts/test-admin-crud.mjs",
+    "admin:demo": "node scripts/admin-demo-server.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "^0.4.1",

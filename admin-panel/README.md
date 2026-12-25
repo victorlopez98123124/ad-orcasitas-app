@@ -12,6 +12,17 @@ El panel no se debe desplegar con un token dentro de `admin/app.js`. El token de
 
 La edición normal se hace desde los formularios. El acordeón de opciones avanzadas permite revisar o aplicar el JSON completo cuando se necesite una estructura especial. Los botones de añadir y eliminar sirven para gestionar listas como secciones, patrocinadores, beneficios, imágenes y acciones.
 
+## Pruebas locales
+
+Desde la raíz del proyecto:
+
+```bash
+npm run test:admin
+npm run admin:demo
+```
+
+`test:admin` comprueba en memoria el ciclo completo de alta, modificación y eliminación. `admin:demo` sirve el panel real con una API simulada: se puede navegar, añadir una sección, editarla, publicar, recargar y probar el JSON avanzado sin tocar GitHub ni guardar cambios en disco.
+
 ## Configuración necesaria
 
 1. Crear una cuenta gratuita de Cloudflare.

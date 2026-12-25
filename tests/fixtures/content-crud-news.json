@@ -1,0 +1,10 @@
+{
+  "section": {
+    "key": "noticias-prueba",
+    "label": "Noticias de prueba",
+    "icon": "newspaper-outline",
+    "title": "Noticias de ejemplo",
+    "intro": "Contenido temporal para comprobar el alta, la edición y la eliminación desde el panel.",
+    "paragraph": "La prueba usa texto neutral y no publica artículos de terceros ni modifica el contenido real del club."
+  }
+}

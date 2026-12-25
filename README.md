@@ -56,3 +56,5 @@ También queda preparado `eas.json` con perfiles `development`, `preview` y `pro
 ## Panel de administración
 
 La primera versión del panel privado está en [`admin-panel/`](admin-panel/). Está preparada para desplegarse gratis como Cloudflare Worker con assets estáticos, autenticación de GitHub y escritura segura de los tres JSON editables. La configuración de Cloudflare, OAuth y secretos está documentada en [`admin-panel/README.md`](admin-panel/README.md).
+
+Para probar el panel sin cuentas externas, ejecuta `npm run admin:demo` y abre `http://localhost:3000`. Es una simulación segura: carga los JSON actuales, permite usar los formularios visuales y conserva los cambios únicamente en memoria. Para comprobar automáticamente las operaciones de alta, edición y baja usa `npm run test:admin`; la prueba no modifica `docs/`.

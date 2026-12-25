@@ -1,8 +1,11 @@
+import { addArrayItem, removeArrayItem, updateAt } from './content-model.mjs';
+
 const files = ['app-content.json', 'club-content.json', 'more-content.json'];
 const state = { currentFile: files[0], documents: {} };
 
 const labels = {
-  brand: 'Marca', navigation: 'Navegación', competition: 'Competición', club: 'Club', contact: 'Contacto', history: 'Historia', more: 'Más',
+  brand: 'Marca', navigation: 'Navegación', competition: 'Competición', club: 'Club', contact: 'Contacto', history: 'Historia', more: 'Más', menu: 'Menú',
+  upcoming: 'Próximos', standings: 'Clasificación', results: 'Resultados', calendar: 'Calendario', teams: 'Equipos', kicker: 'Texto destacado',
   sections: 'Secciones', sponsors: 'Patrocinadores', media: 'Imágenes', actions: 'Enlaces y acciones', paragraphs: 'Párrafos', benefits: 'Beneficios', social: 'Redes sociales',
   title: 'Título', shortName: 'Nombre corto', logoUrl: 'URL del escudo o logo', key: 'Identificador', label: 'Nombre visible', icon: 'Icono', intro: 'Introducción', description: 'Descripción',
   copy: 'Texto', summary: 'Resumen', highlight: 'Destacado', name: 'Nombre', linkUrl: 'URL del enlace', linkLabel: 'Texto del enlace', caption: 'Pie de imagen', url: 'URL',
@@ -68,23 +71,6 @@ function showApp(user) {
   document.querySelector('#user-name').textContent = `@${user.login}`;
 }
 
-function getAt(root, path) {
-  return path.reduce((value, part) => value?.[part], root);
-}
-
-function setAt(root, path, value) {
-  const parent = getAt(root, path.slice(0, -1));
-  parent[path[path.length - 1]] = value;
-}
-
-function emptyForArray(key) {
-  if (key === 'sections') return { key: 'nueva-seccion', label: 'Nueva sección', icon: 'document-text-outline', title: '', intro: '', paragraphs: [], highlight: '', sponsors: [], media: [], actions: [] };
-  if (key === 'sponsors') return { id: 'nuevo-patrocinador', name: '', logoUrl: '', linkUrl: '', linkLabel: '', description: '', benefits: [] };
-  if (key === 'media') return { id: 'nueva-imagen', url: '', caption: '' };
-  if (key === 'actions') return { id: 'nuevo-enlace', label: '', url: '', icon: 'open-outline' };
-  return '';
-}
-
 function inputType(key) {
   if (/email/i.test(key)) return 'email';
   if (/phone|tel/i.test(key)) return 'tel';
@@ -114,7 +100,7 @@ function makeInput(key, value, path) {
   field.addEventListener('input', () => {
     const documentState = stateFor(state.currentFile);
     if (documentState) {
-      setAt(documentState.data, path, field.value);
+      updateAt(documentState.data, path, field.value);
       syncEditor();
     }
   });
@@ -135,7 +121,7 @@ function renderArray(parent, key, value, path) {
   add.textContent = '+ Añadir';
   add.addEventListener('click', () => {
     const documentState = stateFor(state.currentFile);
-    getAt(documentState.data, path).push(emptyForArray(key));
+    addArrayItem(documentState.data, path, key);
     renderVisualForm();
     syncEditor();
   });
@@ -159,7 +145,7 @@ function renderArray(parent, key, value, path) {
     remove.textContent = 'Eliminar';
     remove.addEventListener('click', () => {
       const documentState = stateFor(state.currentFile);
-      getAt(documentState.data, path).splice(index, 1);
+      removeArrayItem(documentState.data, path, index);
       renderVisualForm();
       syncEditor();
     });
