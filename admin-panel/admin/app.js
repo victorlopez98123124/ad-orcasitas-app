@@ -1,14 +1,14 @@
 import { addArrayItem, removeArrayItem, updateAt } from './content-model.mjs';
 
-const files = ['app-content.json', 'club-content.json', 'more-content.json'];
+const files = ['app-content.json', 'club-content.json', 'more-content.json', 'news-content.json'];
 const state = { currentFile: files[0], documents: {} };
 
 const labels = {
   brand: 'Marca', navigation: 'Navegación', competition: 'Competición', club: 'Club', contact: 'Contacto', history: 'Historia', more: 'Más', menu: 'Menú',
   upcoming: 'Próximos', standings: 'Clasificación', results: 'Resultados', calendar: 'Calendario', teams: 'Equipos', kicker: 'Texto destacado',
-  sections: 'Secciones', sponsors: 'Patrocinadores', media: 'Imágenes', actions: 'Enlaces y acciones', paragraphs: 'Párrafos', benefits: 'Beneficios', social: 'Redes sociales',
-  title: 'Título', shortName: 'Nombre corto', logoUrl: 'URL del escudo o logo', key: 'Identificador', label: 'Nombre visible', icon: 'Icono', intro: 'Introducción', description: 'Descripción',
-  copy: 'Texto', summary: 'Resumen', highlight: 'Destacado', name: 'Nombre', linkUrl: 'URL del enlace', linkLabel: 'Texto del enlace', caption: 'Pie de imagen', url: 'URL',
+  sections: 'Secciones', sponsors: 'Patrocinadores', media: 'Imágenes', actions: 'Enlaces y acciones', paragraphs: 'Párrafos', benefits: 'Beneficios', social: 'Redes sociales', news: 'Noticias', items: 'Noticias', body: 'Cuerpo de la noticia',
+  title: 'Título', shortName: 'Nombre corto', logoUrl: 'URL del escudo o logo', key: 'Identificador', id: 'Identificador', label: 'Nombre visible', icon: 'Icono', intro: 'Introducción', description: 'Descripción',
+  copy: 'Texto', summary: 'Resumen', highlight: 'Destacado', name: 'Nombre', linkUrl: 'URL del enlace', linkLabel: 'Texto del enlace', caption: 'Pie de imagen', url: 'URL', publishedAt: 'Fecha de publicación', imageUrl: 'URL de imagen',
   clubName: 'Nombre del club', motto: 'Lema', historySummary: 'Resumen de historia', address: 'Dirección', mapQuery: 'Dirección para Maps', phone: 'Teléfono', email: 'Correo electrónico', website: 'Web oficial',
   eyebrow: 'Antetítulo', foundedYear: 'Año de fundación', historyTitle: 'Título de historia', historyCardTitle: 'Título de tarjeta', communityTitle: 'Título de comunidad', communityParagraphs: 'Textos de comunidad',
   recognitionLabel: 'Etiqueta de reconocimiento', recognitionText: 'Texto de reconocimiento', versus: 'Texto VS', nextMatch: 'Título de próximo partido', noUpcoming: 'Sin próximo partido', loading: 'Cargando', teamFallback: 'Equipo por defecto',
@@ -34,6 +34,9 @@ const saveButton = document.querySelector('#save');
 const reloadButton = document.querySelector('#reload');
 const logoutButton = document.querySelector('#logout');
 const commitMessage = document.querySelector('#commit-message');
+const formFilter = document.querySelector('#form-filter');
+const clearFilterButton = document.querySelector('#clear-filter');
+const formResults = document.querySelector('#form-results');
 
 function setMessage(text = '', type = '') {
   message.textContent = text;
@@ -72,6 +75,7 @@ function showApp(user) {
 }
 
 function inputType(key) {
+  if (/publishedAt|date/i.test(key)) return 'date';
   if (/email/i.test(key)) return 'email';
   if (/phone|tel/i.test(key)) return 'tel';
   if (/url|website|logo|link/i.test(key)) return 'url';
@@ -85,6 +89,21 @@ function isLongText(key) {
 function syncEditor() {
   const documentState = stateFor(state.currentFile);
   if (documentState) editor.value = `${JSON.stringify(documentState.data, null, 2)}\n`;
+  applyFormFilter();
+}
+
+function applyFormFilter() {
+  const query = formFilter.value.trim().toLocaleLowerCase();
+  let visible = 0;
+  visualForm.querySelectorAll('.form-group').forEach((group) => {
+    const label = group.querySelector('.form-label')?.textContent ?? '';
+    const field = group.querySelector('input, textarea');
+    const value = field?.value ?? '';
+    const matches = !query || `${label} ${value}`.toLocaleLowerCase().includes(query);
+    group.hidden = !matches;
+    if (matches) visible += 1;
+  });
+  formResults.textContent = query ? `${visible} campo${visible === 1 ? '' : 's'} encontrado${visible === 1 ? '' : 's'}.` : 'Puedes editar los campos directamente.';
 }
 
 function makeInput(key, value, path) {
@@ -150,7 +169,10 @@ function renderArray(parent, key, value, path) {
       syncEditor();
     });
     itemBox.append(remove);
-    renderNode(itemBox, item, [...path, index], `${labelFor(key)} ${index + 1}`);
+    const itemLabel = item && typeof item === 'object' && !Array.isArray(item)
+      ? item.name || item.title || item.label || item.id
+      : undefined;
+    renderNode(itemBox, item, [...path, index], itemLabel ? `${labelFor(key)} · ${itemLabel}` : `${labelFor(key)} ${index + 1}`);
     items.append(itemBox);
   });
   section.append(items);
@@ -176,6 +198,7 @@ function renderVisualForm() {
   visualForm.replaceChildren();
   const documentState = stateFor(state.currentFile);
   if (documentState) renderNode(visualForm, documentState.data, [], state.currentFile.replace('.json', ''));
+  applyFormFilter();
 }
 
 function setEditorFromState() {
@@ -260,6 +283,12 @@ document.querySelectorAll('.file-tab').forEach((tab) => tab.addEventListener('cl
 saveButton.addEventListener('click', saveCurrent);
 reloadButton.addEventListener('click', loadAll);
 applyJsonButton.addEventListener('click', applyAdvancedJson);
+formFilter.addEventListener('input', applyFormFilter);
+clearFilterButton.addEventListener('click', () => {
+  formFilter.value = '';
+  applyFormFilter();
+  formFilter.focus();
+});
 logoutButton.addEventListener('click', async () => {
   await fetch('/auth/logout', { method: 'POST' });
   showLogin();

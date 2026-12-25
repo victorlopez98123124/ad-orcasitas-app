@@ -1,6 +1,6 @@
 # Pruebas del panel
 
-La prueba `scripts/test-admin-crud.mjs` trabaja sobre una copia en memoria de `docs/more-content.json`. Comprueba las operaciones que usa el formulario visual:
+La prueba `scripts/test-admin-crud.mjs` trabaja sobre copias en memoria de `docs/more-content.json` y `docs/news-content.json`. Comprueba las operaciones que usa el formulario visual:
 
 - añadir una sección editorial de prueba;
 - modificar sus campos;
@@ -8,6 +8,7 @@ La prueba `scripts/test-admin-crud.mjs` trabaja sobre una copia en memoria de `d
 - añadir, modificar y eliminar una imagen;
 - añadir, modificar y eliminar un enlace;
 - eliminar la sección completa y comprobar que el contenido original queda intacto.
+- añadir, modificar y eliminar una noticia con fecha, imagen, cuerpo y enlace.
 
 Ejecutar desde la raíz:
 
@@ -15,7 +16,7 @@ Ejecutar desde la raíz:
 npm run test:admin
 ```
 
-La prueba no publica nada, no necesita GitHub ni Cloudflare y no copia noticias de terceros. La palabra “noticias” se usa únicamente como una sección temporal de ejemplo; la app todavía no tiene un módulo de noticias independiente.
+La prueba no publica nada, no necesita GitHub ni Cloudflare y no copia noticias de terceros. La noticia de prueba es neutral y solo existe durante la ejecución.
 
 ## Prueba visual del panel
 

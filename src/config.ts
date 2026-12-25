@@ -13,9 +13,13 @@ export const config = {
   moreContentUrl:
     process.env.EXPO_PUBLIC_MORE_CONTENT_URL ??
     'https://victorlopez98123124.github.io/ad-orcasitas-app/more-content.json',
+  newsContentUrl:
+    process.env.EXPO_PUBLIC_NEWS_CONTENT_URL ??
+    'https://victorlopez98123124.github.io/ad-orcasitas-app/news-content.json',
   remoteTimeoutMs: 8000,
   appContentCacheKey: '@ad-orcasitas/app-content-v1',
   competitionCacheKey: '@ad-orcasitas/competition-data-v1',
   clubContentCacheKey: '@ad-orcasitas/club-content-v1',
   moreContentCacheKey: '@ad-orcasitas/more-content-v2',
+  newsContentCacheKey: '@ad-orcasitas/news-content-v1',
 };

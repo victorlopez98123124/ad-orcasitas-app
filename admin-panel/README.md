@@ -1,10 +1,10 @@
 # Panel de administración de A.D. Orcasitas
 
-Panel web privado para editar `docs/app-content.json`, `docs/club-content.json` y `docs/more-content.json` sin exponer el token de GitHub en el navegador.
+Panel web privado para editar `docs/app-content.json`, `docs/club-content.json`, `docs/more-content.json` y `docs/news-content.json` sin exponer el token de GitHub en el navegador.
 
 ## Arquitectura
 
-- `admin/`: interfaz estática servida por Cloudflare Workers Assets, con formularios visuales para editar textos, secciones, patrocinadores, imágenes y enlaces.
+- `admin/`: interfaz estática servida por Cloudflare Workers Assets, con formularios visuales para editar textos, secciones, patrocinadores, imágenes, enlaces y noticias.
 - `worker/index.js`: autenticación GitHub, sesiones firmadas y API de lectura/escritura.
 - GitHub: almacenamiento, historial y publicación posterior mediante GitHub Pages.
 
@@ -21,7 +21,7 @@ npm run test:admin
 npm run admin:demo
 ```
 
-`test:admin` comprueba en memoria el ciclo completo de alta, modificación y eliminación. `admin:demo` sirve el panel real con una API simulada: se puede navegar, añadir una sección, editarla, publicar, recargar y probar el JSON avanzado sin tocar GitHub ni guardar cambios en disco.
+`test:admin` comprueba en memoria el ciclo completo de alta, modificación y eliminación, incluidas las noticias. `admin:demo` sirve el panel real con una API simulada: se puede navegar, añadir una sección o noticia, editarla, publicar, recargar y probar el JSON avanzado sin tocar GitHub ni guardar cambios en disco.
 
 ## Configuración necesaria
 
@@ -52,7 +52,7 @@ npx wrangler secret put OAUTH_REDIRECT_URI
 
 8. Volver a ejecutar `npx wrangler deploy`.
 
-La URL gratuita final será la dirección `workers.dev` asignada por Cloudflare. El panel solo permite los tres archivos de contenido autorizados y comprueba el `sha` para no sobrescribir cambios hechos por otra persona.
+La URL gratuita final será la dirección `workers.dev` asignada por Cloudflare. El panel solo permite los cuatro archivos de contenido autorizados y comprueba el `sha` para no sobrescribir cambios hechos por otra persona.
 
 ## Estado actual
 

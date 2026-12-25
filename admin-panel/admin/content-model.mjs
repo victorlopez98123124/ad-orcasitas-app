@@ -15,6 +15,7 @@ export function emptyForArray(key) {
   if (key === 'sponsors') return { id: 'nuevo-patrocinador', name: '', logoUrl: '', linkUrl: '', linkLabel: '', description: '', benefits: [] };
   if (key === 'media') return { id: 'nueva-imagen', url: '', caption: '' };
   if (key === 'actions') return { id: 'nuevo-enlace', label: '', url: '', icon: 'open-outline' };
+  if (key === 'items') return { id: 'nueva-noticia', title: '', summary: '', body: [], publishedAt: '', imageUrl: '', linkUrl: '', linkLabel: '' };
   return '';
 }
 

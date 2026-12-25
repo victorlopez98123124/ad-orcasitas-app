@@ -1,4 +1,4 @@
-const ALLOWED_FILES = new Set(['app-content.json', 'club-content.json', 'more-content.json']);
+const ALLOWED_FILES = new Set(['app-content.json', 'club-content.json', 'more-content.json', 'news-content.json']);
 const GITHUB_API = 'https://api.github.com';
 const SESSION_MAX_AGE = 60 * 60 * 8;
 
@@ -200,7 +200,9 @@ function decodeBase64(value) { const binary = atob(value.replace(/\s/g, '')); re
 
 function isRecord(value) { return Boolean(value) && typeof value === 'object' && !Array.isArray(value); }
 function hasStrings(value, keys) { return isRecord(value) && keys.every((key) => typeof value[key] === 'string'); }
+function hasFilledStrings(value, keys) { return hasStrings(value, keys) && keys.every((key) => value[key].trim().length > 0); }
 function isStringArray(value) { return Array.isArray(value) && value.every((item) => typeof item === 'string'); }
+function isDateOnly(value) { return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(`${value}T12:00:00Z`).getTime()); }
 
 function validateContent(file, value) {
   if (file === 'app-content.json') {
@@ -228,6 +230,19 @@ function validateContent(file, value) {
       if (section.sponsors !== undefined && (!Array.isArray(section.sponsors) || section.sponsors.some((sponsor) => !hasStrings(sponsor, ['id', 'name', 'description']) || !isStringArray(sponsor.benefits)))) return `sections[${index}].sponsors inválido`;
       if (section.media !== undefined && (!Array.isArray(section.media) || section.media.some((media) => !hasStrings(media, ['id', 'url', 'caption'])))) return `sections[${index}].media inválido`;
       if (section.actions !== undefined && (!Array.isArray(section.actions) || section.actions.some((action) => !hasStrings(action, ['id', 'label', 'url'])))) return `sections[${index}].actions inválido`;
+    }
+    return null;
+  }
+  if (file === 'news-content.json') {
+    if (!hasFilledStrings(value, ['title', 'intro', 'emptyText']) || !Array.isArray(value.items)) return 'news-content incompleto';
+    const ids = new Set();
+    for (const [index, item] of value.items.entries()) {
+      if (!hasFilledStrings(item, ['id', 'title', 'summary', 'publishedAt']) || !isDateOnly(item.publishedAt) || !isStringArray(item.body) || item.body.length === 0 || item.body.some((paragraph) => paragraph.trim().length === 0)) return `news.items[${index}] incompleto`;
+      if (ids.has(item.id)) return `news.items[${index}].id duplicado`;
+      ids.add(item.id);
+      for (const key of ['imageUrl', 'linkUrl', 'linkLabel']) {
+        if (item[key] !== undefined && typeof item[key] !== 'string') return `news.items[${index}].${key} inválido`;
+      }
     }
     return null;
   }

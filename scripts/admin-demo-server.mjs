@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const adminRoot = join(root, 'admin-panel', 'admin');
-const allowedFiles = new Set(['app-content.json', 'club-content.json', 'more-content.json']);
+const allowedFiles = new Set(['app-content.json', 'club-content.json', 'more-content.json', 'news-content.json']);
 const documents = new Map([...allowedFiles].map((file) => [file, { data: JSON.parse(readFileSync(join(root, 'docs', file), 'utf8')), sha: 'demo-initial' }]));
 const mimeTypes = { '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8' };
 

@@ -124,10 +124,28 @@ for (const [sectionIndex, rawSection] of sections.entries()) {
   }
 }
 
+const news = readJson('docs/news-content.json');
+const newsData = requireStrings(news, 'news-content.json', ['title', 'intro', 'emptyText']);
+const newsItems = array(newsData.items, 'news-content.items');
+const newsIds = new Set();
+for (const [newsIndex, rawItem] of newsItems.entries()) {
+  const path = `news-content.items[${newsIndex}]`;
+  const item = requireStrings(rawItem, path, ['id', 'title', 'summary', 'publishedAt']);
+  if (newsIds.has(item.id)) errors.push(`${path}.id: valor duplicado (${item.id})`);
+  newsIds.add(item.id);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(item.publishedAt) || Number.isNaN(new Date(`${item.publishedAt}T12:00:00Z`).getTime())) errors.push(`${path}.publishedAt: debe usar AAAA-MM-DD`);
+  const body = array(item.body, `${path}.body`);
+  if (body.length === 0) errors.push(`${path}.body: debe contener al menos un párrafo`);
+  body.forEach((value, index) => string(value, `${path}.body[${index}]`));
+  if (item.imageUrl) url(item.imageUrl, `${path}.imageUrl`);
+  if (item.linkUrl) url(item.linkUrl, `${path}.linkUrl`);
+  if (item.linkLabel !== undefined) string(item.linkLabel, `${path}.linkLabel`);
+}
+
 if (errors.length > 0) {
   console.error(`Content validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`- ${error}`);
   process.exit(1);
 }
 
-console.log(`Content validated: ${sections.length} Más sections, ${sections.reduce((count, section) => count + (section.sponsors?.length ?? 0), 0)} sponsors.`);
+console.log(`Content validated: ${sections.length} Más sections, ${sections.reduce((count, section) => count + (section.sponsors?.length ?? 0), 0)} sponsors, ${newsItems.length} news.`);

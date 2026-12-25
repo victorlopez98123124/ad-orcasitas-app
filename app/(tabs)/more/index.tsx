@@ -6,11 +6,13 @@ import { BrandHeader } from '@/components/BrandHeader';
 import { PageSection, Screen } from '@/components/Screen';
 import { useMoreContent } from '@/hooks/useMoreContent';
 import { useAppContent } from '@/hooks/useAppContent';
+import { useNews } from '@/hooks/useNews';
 import { colors, fonts, radius, spacing } from '@/theme';
 
 export default function MoreIndexScreen() {
   const router = useRouter();
   const { sections } = useMoreContent();
+  const news = useNews();
   const appContent = useAppContent();
 
   return (
@@ -21,6 +23,14 @@ export default function MoreIndexScreen() {
         <Text style={styles.copy}>{appContent.more.indexIntro}</Text>
       </PageSection>
       <View style={styles.menuCard}>
+        <Pressable accessibilityRole="button" accessibilityLabel={news.title} onPress={() => router.push('/more/news')} style={styles.row}>
+          <View style={styles.marker}><Ionicons name="newspaper-outline" size={16} color={colors.red} /></View>
+          <View style={styles.rowCopy}>
+            <Text style={styles.rowLabel}>{news.title}</Text>
+            <Text numberOfLines={1} style={styles.rowSummary}>{news.intro}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={19} color={colors.red} />
+        </Pressable>
         {sections.map((section, index) => (
           <Pressable accessibilityRole="button" accessibilityLabel={section.label} key={section.key} onPress={() => router.push(`/more/${section.key}`)} style={[styles.row, index === sections.length - 1 && styles.lastRow]}>
             <View style={styles.marker}><Ionicons name={safeIcon(section.icon)} size={16} color={colors.red} /></View>

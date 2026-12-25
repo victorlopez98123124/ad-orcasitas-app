@@ -34,10 +34,11 @@ Se puede cambiar con `EXPO_PUBLIC_COMPETITION_URL`. El repositorio incluye una p
 - `https://victorlopez98123124.github.io/ad-orcasitas-app/app-content.json`
 - `https://victorlopez98123124.github.io/ad-orcasitas-app/club-content.json`
 - `https://victorlopez98123124.github.io/ad-orcasitas-app/more-content.json`
+- `https://victorlopez98123124.github.io/ad-orcasitas-app/news-content.json`
 
-La app ya usa esas tres URLs por defecto. Las variables `EXPO_PUBLIC_APP_CONTENT_URL`, `EXPO_PUBLIC_CLUB_CONTENT_URL` y `EXPO_PUBLIC_MORE_CONTENT_URL` permiten sustituirlas por otro alojamiento si el club lo necesita. Ahí se pueden cambiar el nombre, logo, pestañas, textos de interfaz, competición, Club, Contacto, Historia, patrocinadores, Partido ELA, página solidaria, aviso legal y política de privacidad.
+La app ya usa esas cuatro URLs por defecto. Las variables `EXPO_PUBLIC_APP_CONTENT_URL`, `EXPO_PUBLIC_CLUB_CONTENT_URL`, `EXPO_PUBLIC_MORE_CONTENT_URL` y `EXPO_PUBLIC_NEWS_CONTENT_URL` permiten sustituirlas por otro alojamiento si el club lo necesita. Ahí se pueden cambiar el nombre, logo, pestañas, textos de interfaz, competición, Club, Contacto, Historia, patrocinadores, Partido ELA, página solidaria, aviso legal, política de privacidad y noticias.
 
-Los JSON publicados deben mantener la forma descrita en `src/types/app.ts`, `src/types/content.ts` y `src/data/more.ts`. Para añadir o quitar una sección de “Más”, edita el array `sections`; para añadir o quitar un patrocinador, edita el array `sponsors`.
+Los JSON publicados deben mantener la forma descrita en `src/types/app.ts`, `src/types/content.ts`, `src/data/more.ts` y `src/types/news.ts`. Para añadir o quitar una sección de “Más”, edita el array `sections`; para añadir o quitar un patrocinador, edita el array `sponsors`; para gestionar noticias, edita `news-content.json` desde el panel.
 
 La app consulta estas fuentes al iniciar y al volver a primer plano, guarda la última versión válida y la utiliza si no hay conexión. Así se pueden cambiar contenidos, datos deportivos, logos, patrocinadores, enlaces y textos sin pasar por App Store o Google Play.
 
@@ -55,6 +56,6 @@ También queda preparado `eas.json` con perfiles `development`, `preview` y `pro
 
 ## Panel de administración
 
-La primera versión del panel privado está en [`admin-panel/`](admin-panel/). Está preparada para desplegarse gratis como Cloudflare Worker con assets estáticos, autenticación de GitHub y escritura segura de los tres JSON editables. La configuración de Cloudflare, OAuth y secretos está documentada en [`admin-panel/README.md`](admin-panel/README.md).
+La primera versión del panel privado está en [`admin-panel/`](admin-panel/). Está preparada para desplegarse gratis como Cloudflare Worker con assets estáticos, autenticación de GitHub y escritura segura de los cuatro JSON editables. La configuración de Cloudflare, OAuth y secretos está documentada en [`admin-panel/README.md`](admin-panel/README.md).
 
 Para probar el panel sin cuentas externas, ejecuta `npm run admin:demo` y abre `http://localhost:3000`. Es una simulación segura: carga los JSON actuales, permite usar los formularios visuales y conserva los cambios únicamente en memoria. Para comprobar automáticamente las operaciones de alta, edición y baja usa `npm run test:admin`; la prueba no modifica `docs/`.

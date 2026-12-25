@@ -67,4 +67,30 @@ removeArrayItem(working, ['sections'], sectionIndex);
 assert.equal(working.sections.length, originalSectionCount);
 assert.deepStrictEqual(working, original);
 console.log('✓ Eliminación de sección y restauración del contenido original');
-console.log('CRUD admin: todas las pruebas pasaron sin modificar docs/more-content.json.');
+
+const originalNews = readJson('docs/news-content.json');
+const workingNews = structuredClone(originalNews);
+const newsItem = addArrayItem(workingNews, ['items'], 'items');
+const newsIndex = workingNews.items.length - 1;
+updateAt(workingNews, ['items', newsIndex, 'id'], fixture.news.id);
+updateAt(workingNews, ['items', newsIndex, 'title'], fixture.news.title);
+updateAt(workingNews, ['items', newsIndex, 'summary'], fixture.news.summary);
+updateAt(workingNews, ['items', newsIndex, 'publishedAt'], fixture.news.publishedAt);
+updateAt(workingNews, ['items', newsIndex, 'imageUrl'], fixture.news.imageUrl);
+updateAt(workingNews, ['items', newsIndex, 'linkUrl'], fixture.news.linkUrl);
+updateAt(workingNews, ['items', newsIndex, 'linkLabel'], fixture.news.linkLabel);
+addArrayItem(workingNews, ['items', newsIndex, 'body'], 'body');
+updateAt(workingNews, ['items', newsIndex, 'body', 0], fixture.news.paragraph);
+assert.equal(newsItem.id, 'noticia-prueba');
+assert.equal(workingNews.items[newsIndex].body[0], fixture.news.paragraph);
+console.log('✓ Alta de noticia con imagen, fecha, texto y enlace');
+
+updateAt(workingNews, ['items', newsIndex, 'title'], 'Noticia de prueba editada');
+assert.equal(workingNews.items[newsIndex].title, 'Noticia de prueba editada');
+console.log('✓ Modificación de noticia');
+
+removeArrayItem(workingNews, ['items', newsIndex, 'body'], 0);
+removeArrayItem(workingNews, ['items'], newsIndex);
+assert.deepStrictEqual(workingNews, originalNews);
+console.log('✓ Eliminación de noticia y restauración del JSON original');
+console.log('CRUD admin: todas las pruebas pasaron sin modificar docs/more-content.json ni docs/news-content.json.');

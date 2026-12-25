@@ -1,0 +1,19 @@
+{
+  "title": "Noticias",
+  "intro": "Actualidad y comunicados de la A.D. Orcasitas.",
+  "emptyText": "Todavía no hay noticias publicadas.",
+  "items": [
+    {
+      "id": "noticia-ejemplo",
+      "title": "Título de la noticia",
+      "summary": "Resumen breve para mostrar en la tarjeta.",
+      "publishedAt": "2026-01-15",
+      "body": [
+        "Texto completo de la noticia."
+      ],
+      "imageUrl": "https://dominio-publico.example/imagen.jpg",
+      "linkUrl": "https://dominio-publico.example/noticia",
+      "linkLabel": "Más información"
+    }
+  ]
+}

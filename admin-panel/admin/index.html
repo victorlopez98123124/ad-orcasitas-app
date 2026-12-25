@@ -51,7 +51,15 @@
             <button class="file-tab active" data-file="app-content.json" type="button">App</button>
             <button class="file-tab" data-file="club-content.json" type="button">Club y contacto</button>
             <button class="file-tab" data-file="more-content.json" type="button">Más y patrocinadores</button>
+            <button class="file-tab" data-file="news-content.json" type="button">Noticias</button>
           </nav>
+
+          <div class="form-toolbar">
+            <label class="filter-label" for="form-filter">Buscar campo</label>
+            <input id="form-filter" class="filter-input" type="search" placeholder="Ej.: logo, teléfono, título…" autocomplete="off" />
+            <button id="clear-filter" class="button secondary clear-filter" type="button">Limpiar</button>
+            <span id="form-results" class="form-results">Puedes editar los campos directamente.</span>
+          </div>
 
           <div id="visual-form" class="visual-form" aria-live="polite"></div>
           <details class="advanced-editor">
