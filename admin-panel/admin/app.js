@@ -152,6 +152,8 @@ function renderSearchResults(matches, query) {
     button.className = 'form-result';
     button.textContent = label;
     button.addEventListener('click', () => {
+      formFilter.value = '';
+      applyFormFilter();
       expandAncestors(group);
       group.scrollIntoView({ behavior: 'smooth', block: 'center' });
       group.querySelector('input, textarea')?.focus();
