@@ -11,12 +11,22 @@ export default {
       if (url.pathname === '/auth/logout') return logout();
       if (url.pathname === '/api/me') return me(request, env);
       if (url.pathname.startsWith('/api/content/')) return content(request, env, url);
-      return env.ASSETS.fetch(request);
+      return fetchAsset(request, env);
     } catch {
       return json({ error: 'Error interno del panel' }, 500);
     }
   },
 };
+
+async function fetchAsset(request, env) {
+  if (!['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(request);
+  const assetUrl = new URL(request.url);
+  assetUrl.searchParams.set('_panel_cache_bust', randomToken());
+  const response = await env.ASSETS.fetch(new Request(assetUrl, request));
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-store');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 async function startLogin(env) {
   if (!env.GITHUB_CLIENT_ID || !env.OAUTH_REDIRECT_URI || !env.SESSION_SECRET) {
