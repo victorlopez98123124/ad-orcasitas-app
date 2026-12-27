@@ -52,7 +52,11 @@ p { color: var(--muted); }
 .clear-filter { min-height: 36px; padding: 6px 11px; font-size: 12px; }
 .section-actions { display: flex; gap: 6px; margin-left: auto; }
 .section-action { min-height: 36px; padding: 6px 10px; font-size: 12px; }
-.form-results { color: var(--muted); font-size: 12px; }
+.form-results { min-width: 180px; color: var(--muted); font-size: 12px; }
+.form-results-summary { display: block; }
+.form-result-list { display: grid; gap: 4px; max-height: 150px; margin: 8px 0 0; padding: 0 4px 0 18px; overflow: auto; }
+.form-result { border: 0; background: transparent; padding: 2px 0; color: var(--navy); cursor: pointer; font-size: 12px; text-align: left; }
+.form-result:hover { color: var(--red); text-decoration: underline; }
 textarea { display: block; width: 100%; min-height: 560px; resize: vertical; border: 1px solid #cbd6e4; border-radius: 10px; background: #0f1d32; color: #e8f2ff; padding: 16px; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
 textarea:focus, input:focus, button:focus-visible, a:focus-visible { outline: 3px solid rgba(237, 196, 46, .55); outline-offset: 2px; }
 .visual-form { display: grid; gap: 16px; }
@@ -71,6 +75,9 @@ textarea:focus, input:focus, button:focus-visible, a:focus-visible { outline: 3p
 .form-fieldset:not(.root-fieldset) > .form-group .form-label { margin-top: 9px; }
 .form-fieldset:not(.root-fieldset) > .form-fieldset,
 .form-fieldset:not(.root-fieldset) > .array-editor { grid-column: 1 / -1; }
+.form-fieldset.is-collapsed > .form-group,
+.form-fieldset.is-collapsed > .form-fieldset,
+.form-fieldset.is-collapsed > .array-editor { display: none; }
 .form-label { display: block; margin-bottom: 5px; color: var(--navy); font-size: 13px; font-weight: 700; }
 .form-input { width: 100%; border: 1px solid #cbd6e4; border-radius: 8px; background: var(--white); padding: 9px 11px; color: var(--ink); }
 .form-input.multiline { min-height: 82px; resize: vertical; }
@@ -112,6 +119,7 @@ input[type="text"] { min-width: 280px; border: 1px solid #cbd6e4; border-radius:
   .form-toolbar { align-items: stretch; flex-direction: column; }
   .filter-input { min-width: 0; width: 100%; flex-basis: auto; }
   .section-actions { margin-left: 0; }
+  .form-results { min-width: 0; }
   .form-fieldset:not(.root-fieldset) > .form-group { display: block; }
   .form-fieldset:not(.root-fieldset) > .form-group .form-label { margin-top: 0; }
   textarea { min-height: 420px; }

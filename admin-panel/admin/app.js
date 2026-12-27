@@ -42,7 +42,8 @@ const logoutButton = document.querySelector('#logout');
 const commitMessage = document.querySelector('#commit-message');
 const formFilter = document.querySelector('#form-filter');
 const clearFilterButton = document.querySelector('#clear-filter');
-const formResults = document.querySelector('#form-results');
+const formResultsSummary = document.querySelector('#form-results-summary');
+const formResultList = document.querySelector('#form-result-list');
 const fileDescription = document.querySelector('#file-description');
 const expandAllButton = document.querySelector('#expand-all');
 const collapseAllButton = document.querySelector('#collapse-all');
@@ -122,9 +123,39 @@ function setAllSectionsExpanded(expanded) {
   visualForm.querySelectorAll('.form-fieldset:not(.root-fieldset), .array-editor').forEach((section) => setSectionExpanded(section, expanded));
 }
 
+function searchLabel(group) {
+  const parts = [group.querySelector('.form-label')?.textContent ?? 'Campo'];
+  let ancestor = group.parentElement;
+  while (ancestor && ancestor !== visualForm) {
+    if (ancestor.matches('.form-fieldset:not(.root-fieldset)')) parts.push(ancestor.querySelector(':scope > legend .fieldset-toggle')?.textContent ?? 'Sección');
+    if (ancestor.matches('.array-editor')) parts.push(ancestor.querySelector(':scope > .array-heading h3')?.textContent ?? 'Lista');
+    ancestor = ancestor.parentElement;
+  }
+  return parts.reverse().join(' › ');
+}
+
+function renderSearchResults(matches, query) {
+  formResultList.replaceChildren();
+  formResultList.hidden = !query || matches.length === 0;
+  matches.forEach(({ group, label }) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'form-result';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      group.querySelector('input, textarea')?.focus();
+    });
+    item.append(button);
+    formResultList.append(item);
+  });
+}
+
 function applyFormFilter() {
   const query = formFilter.value.trim().toLocaleLowerCase();
   let visible = 0;
+  const searchMatches = [];
   visualForm.querySelectorAll('.form-group').forEach((group) => {
     const label = group.querySelector('.form-label')?.textContent ?? '';
     const field = group.querySelector('input, textarea');
@@ -138,9 +169,13 @@ function applyFormFilter() {
         ancestor = ancestor.parentElement;
       }
     }
-    if (matches) visible += 1;
+    if (matches) {
+      visible += 1;
+      searchMatches.push({ group, label: searchLabel(group) });
+    }
   });
-  formResults.textContent = query ? `${visible} campo${visible === 1 ? '' : 's'} encontrado${visible === 1 ? '' : 's'}.` : 'Puedes editar los campos directamente.';
+  formResultsSummary.textContent = query ? `${visible} campo${visible === 1 ? '' : 's'} encontrado${visible === 1 ? '' : 's'}.` : 'Puedes editar los campos directamente.';
+  renderSearchResults(searchMatches, query);
 }
 
 function makeInput(key, value, path) {

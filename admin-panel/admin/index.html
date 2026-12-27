@@ -63,7 +63,10 @@
               <button id="expand-all" class="button secondary section-action" type="button">Expandir todo</button>
               <button id="collapse-all" class="button secondary section-action" type="button">Minimizar todo</button>
             </div>
-            <span id="form-results" class="form-results">Puedes editar los campos directamente.</span>
+            <div id="form-results" class="form-results" role="status" aria-live="polite">
+              <span id="form-results-summary">Puedes editar los campos directamente.</span>
+              <ul id="form-result-list" class="form-result-list" hidden></ul>
+            </div>
           </div>
 
           <div id="visual-form" class="visual-form" aria-live="polite"></div>
