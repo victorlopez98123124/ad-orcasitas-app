@@ -2,5 +2,18 @@
   "title": "Noticias",
   "intro": "Actualidad y comunicados de la A.D. Orcasitas.",
   "emptyText": "Todavía no hay noticias publicadas.",
-  "items": []
+  "items": [
+    {
+      "id": "nueva-noticia",
+      "title": "test",
+      "summary": "test",
+      "body": [
+        "setstssd"
+      ],
+      "publishedAt": "2026-12-27",
+      "imageUrl": "",
+      "linkUrl": "",
+      "linkLabel": ""
+    }
+  ]
 }
