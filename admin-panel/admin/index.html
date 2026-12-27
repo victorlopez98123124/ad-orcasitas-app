@@ -56,16 +56,20 @@
           <p id="file-description" class="file-description"></p>
 
           <div class="form-toolbar">
-            <label class="filter-label" for="form-filter">Buscar campo</label>
-            <input id="form-filter" class="filter-input" type="search" placeholder="Ej.: logo, teléfono, título…" autocomplete="off" />
-            <button id="clear-filter" class="button secondary clear-filter" type="button">Limpiar</button>
+            <div class="filter-control">
+              <label class="filter-label" for="form-filter">Buscar campo</label>
+              <div class="filter-input-row">
+                <input id="form-filter" class="filter-input" type="search" placeholder="Ej.: logo, teléfono, título…" autocomplete="off" />
+                <button id="clear-filter" class="button secondary clear-filter" type="button">Limpiar</button>
+              </div>
+              <div id="form-results" class="form-results" role="status" aria-live="polite">
+                <span id="form-results-summary">Puedes editar los campos directamente.</span>
+                <ul id="form-result-list" class="form-result-list" hidden></ul>
+              </div>
+            </div>
             <div class="section-actions" aria-label="Organización de las secciones">
               <button id="expand-all" class="button secondary section-action" type="button">Expandir todo</button>
               <button id="collapse-all" class="button secondary section-action" type="button">Minimizar todo</button>
-            </div>
-            <div id="form-results" class="form-results" role="status" aria-live="polite">
-              <span id="form-results-summary">Puedes editar los campos directamente.</span>
-              <ul id="form-result-list" class="form-result-list" hidden></ul>
             </div>
           </div>
 
