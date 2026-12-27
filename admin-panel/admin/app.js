@@ -134,6 +134,14 @@ function searchLabel(group) {
   return parts.reverse().join(' › ');
 }
 
+function expandAncestors(element) {
+  let ancestor = element.parentElement;
+  while (ancestor && ancestor !== visualForm) {
+    if (ancestor.matches('.form-fieldset:not(.root-fieldset), .array-editor')) setSectionExpanded(ancestor, true);
+    ancestor = ancestor.parentElement;
+  }
+}
+
 function renderSearchResults(matches, query) {
   formResultList.replaceChildren();
   formResultList.hidden = !query || matches.length === 0;
@@ -144,6 +152,7 @@ function renderSearchResults(matches, query) {
     button.className = 'form-result';
     button.textContent = label;
     button.addEventListener('click', () => {
+      expandAncestors(group);
       group.scrollIntoView({ behavior: 'smooth', block: 'center' });
       group.querySelector('input, textarea')?.focus();
     });
@@ -169,13 +178,6 @@ function applyFormFilter() {
     const value = field?.value ?? '';
     const matches = !query || `${label} ${value}`.toLocaleLowerCase().includes(query);
     group.hidden = !matches;
-    if (matches && query) {
-      let ancestor = group.parentElement;
-      while (ancestor && ancestor !== visualForm) {
-        if (ancestor.matches('.form-fieldset:not(.root-fieldset), .array-editor')) setSectionExpanded(ancestor, true);
-        ancestor = ancestor.parentElement;
-      }
-    }
     if (matches) {
       visible += 1;
       searchMatches.push({ group, label: searchLabel(group) });
