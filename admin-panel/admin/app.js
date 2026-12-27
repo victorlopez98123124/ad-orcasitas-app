@@ -2,6 +2,12 @@ import { addArrayItem, removeArrayItem, updateAt } from './content-model.mjs';
 
 const files = ['app-content.json', 'club-content.json', 'more-content.json', 'news-content.json'];
 const state = { currentFile: files[0], documents: {} };
+const fileDescriptions = {
+  'app-content.json': 'Textos generales, navegación, competición, club, historia y contacto.',
+  'club-content.json': 'Información compartida del club, contacto, dirección, web y redes sociales.',
+  'more-content.json': 'Contenido de las secciones de Más, patrocinadores, imágenes y acciones.',
+  'news-content.json': 'Noticias que aparecerán en la app, ordenadas por fecha de publicación.'
+};
 
 const labels = {
   brand: 'Marca', navigation: 'Navegación', competition: 'Competición', club: 'Club', contact: 'Contacto', history: 'Historia', more: 'Más', menu: 'Menú',
@@ -37,6 +43,7 @@ const commitMessage = document.querySelector('#commit-message');
 const formFilter = document.querySelector('#form-filter');
 const clearFilterButton = document.querySelector('#clear-filter');
 const formResults = document.querySelector('#form-results');
+const fileDescription = document.querySelector('#file-description');
 
 function setMessage(text = '', type = '') {
   message.textContent = text;
@@ -134,6 +141,9 @@ function renderArray(parent, key, value, path) {
   heading.className = 'array-heading';
   const title = document.createElement('h3');
   title.textContent = labelFor(key);
+  const count = document.createElement('span');
+  count.className = 'array-count';
+  count.textContent = `${value.length} ${value.length === 1 ? 'elemento' : 'elementos'}`;
   const add = document.createElement('button');
   add.className = 'add-item';
   add.type = 'button';
@@ -144,7 +154,10 @@ function renderArray(parent, key, value, path) {
     renderVisualForm();
     syncEditor();
   });
-  heading.append(title, add);
+  const headingInfo = document.createElement('div');
+  headingInfo.className = 'array-heading-info';
+  headingInfo.append(title, count);
+  heading.append(headingInfo, add);
   section.append(heading);
 
   const items = document.createElement('div');
@@ -183,7 +196,7 @@ function renderNode(parent, value, path, key) {
   if (Array.isArray(value)) return renderArray(parent, key, value, path);
   if (value && typeof value === 'object') {
     const fieldset = document.createElement('fieldset');
-    fieldset.className = 'form-fieldset';
+    fieldset.className = `form-fieldset${path.length === 0 ? ' root-fieldset' : ''}`;
     const legend = document.createElement('legend');
     legend.textContent = labelFor(key);
     fieldset.append(legend);
@@ -206,6 +219,7 @@ function setEditorFromState() {
   editor.value = documentState ? `${JSON.stringify(documentState.data, null, 2)}\n` : '';
   fileStatus.textContent = documentState ? `Último commit: ${documentState.sha.slice(0, 7)}` : 'Sin cargar';
   fileStatus.className = 'status';
+  fileDescription.textContent = fileDescriptions[state.currentFile] || '';
   document.querySelectorAll('.file-tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.file === state.currentFile));
   renderVisualForm();
   setMessage('');
