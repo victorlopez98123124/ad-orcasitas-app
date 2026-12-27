@@ -1,7 +1,7 @@
 import { addArrayItem, removeArrayItem, updateAt } from './content-model.mjs';
 
 const files = ['app-content.json', 'club-content.json', 'more-content.json', 'news-content.json'];
-const state = { currentFile: files[0], documents: {} };
+const state = { currentFile: files[0], documents: {}, expandedSections: new Set() };
 const fileDescriptions = {
   'app-content.json': 'Textos generales, navegación, competición, club, historia y contacto.',
   'club-content.json': 'Información compartida del club, contacto, dirección, web y redes sociales.',
@@ -44,6 +44,8 @@ const formFilter = document.querySelector('#form-filter');
 const clearFilterButton = document.querySelector('#clear-filter');
 const formResults = document.querySelector('#form-results');
 const fileDescription = document.querySelector('#file-description');
+const expandAllButton = document.querySelector('#expand-all');
+const collapseAllButton = document.querySelector('#collapse-all');
 
 function setMessage(text = '', type = '') {
   message.textContent = text;
@@ -99,6 +101,27 @@ function syncEditor() {
   applyFormFilter();
 }
 
+function sectionKey(kind, path) {
+  return `${state.currentFile}:${kind}:${path.join('.')}`;
+}
+
+function setSectionExpanded(element, expanded) {
+  const key = element.dataset.sectionKey;
+  if (expanded) state.expandedSections.add(key);
+  else state.expandedSections.delete(key);
+  element.classList.toggle('is-collapsed', !expanded);
+  const toggle = element.querySelector(':scope > legend .fieldset-toggle, :scope > .array-heading .array-toggle');
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.title = expanded ? 'Minimizar sección' : 'Expandir sección';
+    if (toggle.classList.contains('array-toggle')) toggle.textContent = expanded ? 'Minimizar' : 'Expandir';
+  }
+}
+
+function setAllSectionsExpanded(expanded) {
+  visualForm.querySelectorAll('.form-fieldset:not(.root-fieldset), .array-editor').forEach((section) => setSectionExpanded(section, expanded));
+}
+
 function applyFormFilter() {
   const query = formFilter.value.trim().toLocaleLowerCase();
   let visible = 0;
@@ -108,6 +131,13 @@ function applyFormFilter() {
     const value = field?.value ?? '';
     const matches = !query || `${label} ${value}`.toLocaleLowerCase().includes(query);
     group.hidden = !matches;
+    if (matches && query) {
+      let ancestor = group.parentElement;
+      while (ancestor && ancestor !== visualForm) {
+        if (ancestor.matches('.form-fieldset:not(.root-fieldset), .array-editor')) setSectionExpanded(ancestor, true);
+        ancestor = ancestor.parentElement;
+      }
+    }
     if (matches) visible += 1;
   });
   formResults.textContent = query ? `${visible} campo${visible === 1 ? '' : 's'} encontrado${visible === 1 ? '' : 's'}.` : 'Puedes editar los campos directamente.';
@@ -137,6 +167,8 @@ function makeInput(key, value, path) {
 function renderArray(parent, key, value, path) {
   const section = document.createElement('section');
   section.className = 'array-editor';
+  section.dataset.sectionKey = sectionKey('array', path);
+  section.classList.toggle('is-collapsed', !state.expandedSections.has(section.dataset.sectionKey));
   const heading = document.createElement('div');
   heading.className = 'array-heading';
   const title = document.createElement('h3');
@@ -144,6 +176,13 @@ function renderArray(parent, key, value, path) {
   const count = document.createElement('span');
   count.className = 'array-count';
   count.textContent = `${value.length} ${value.length === 1 ? 'elemento' : 'elementos'}`;
+  const toggle = document.createElement('button');
+  toggle.className = 'array-toggle';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', String(!section.classList.contains('is-collapsed')));
+  toggle.title = section.classList.contains('is-collapsed') ? 'Expandir sección' : 'Minimizar sección';
+  toggle.textContent = section.classList.contains('is-collapsed') ? 'Expandir' : 'Minimizar';
+  toggle.addEventListener('click', () => setSectionExpanded(section, section.classList.contains('is-collapsed')));
   const add = document.createElement('button');
   add.className = 'add-item';
   add.type = 'button';
@@ -157,7 +196,10 @@ function renderArray(parent, key, value, path) {
   const headingInfo = document.createElement('div');
   headingInfo.className = 'array-heading-info';
   headingInfo.append(title, count);
-  heading.append(headingInfo, add);
+  const headingActions = document.createElement('div');
+  headingActions.className = 'array-heading-actions';
+  headingActions.append(toggle, add);
+  heading.append(headingInfo, headingActions);
   section.append(heading);
 
   const items = document.createElement('div');
@@ -197,8 +239,23 @@ function renderNode(parent, value, path, key) {
   if (value && typeof value === 'object') {
     const fieldset = document.createElement('fieldset');
     fieldset.className = `form-fieldset${path.length === 0 ? ' root-fieldset' : ''}`;
+    if (path.length > 0) {
+      fieldset.dataset.sectionKey = sectionKey('fieldset', path);
+      fieldset.classList.toggle('is-collapsed', !state.expandedSections.has(fieldset.dataset.sectionKey));
+    }
     const legend = document.createElement('legend');
-    legend.textContent = labelFor(key);
+    if (path.length > 0) {
+      const toggle = document.createElement('button');
+      toggle.className = 'fieldset-toggle';
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', String(!fieldset.classList.contains('is-collapsed')));
+      toggle.title = fieldset.classList.contains('is-collapsed') ? 'Expandir sección' : 'Minimizar sección';
+      toggle.textContent = labelFor(key);
+      toggle.addEventListener('click', () => setSectionExpanded(fieldset, fieldset.classList.contains('is-collapsed')));
+      legend.append(toggle);
+    } else {
+      legend.textContent = labelFor(key);
+    }
     fieldset.append(legend);
     Object.entries(value).forEach(([childKey, childValue]) => renderNode(fieldset, childValue, [...path, childKey], childKey));
     parent.append(fieldset);
@@ -303,6 +360,8 @@ clearFilterButton.addEventListener('click', () => {
   applyFormFilter();
   formFilter.focus();
 });
+expandAllButton.addEventListener('click', () => setAllSectionsExpanded(true));
+collapseAllButton.addEventListener('click', () => setAllSectionsExpanded(false));
 logoutButton.addEventListener('click', async () => {
   await fetch('/auth/logout', { method: 'POST' });
   showLogin();

@@ -139,7 +139,7 @@ for (const [newsIndex, rawItem] of newsItems.entries()) {
   body.forEach((value, index) => string(value, `${path}.body[${index}]`));
   if (item.imageUrl) url(item.imageUrl, `${path}.imageUrl`);
   if (item.linkUrl) url(item.linkUrl, `${path}.linkUrl`);
-  if (item.linkLabel !== undefined) string(item.linkLabel, `${path}.linkLabel`);
+  if (item.linkLabel !== undefined && typeof item.linkLabel !== 'string') errors.push(`${path}.linkLabel: debe ser un texto`);
 }
 
 if (errors.length > 0) {
