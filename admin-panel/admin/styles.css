@@ -57,8 +57,9 @@ p { color: var(--muted); }
 .form-results { position: relative; color: var(--muted); font-size: 12px; }
 .form-results-summary { display: block; }
 .form-result-list { position: absolute; top: 20px; left: 0; right: 0; z-index: 5; display: grid; gap: 4px; max-height: 220px; margin: 0; padding: 7px; overflow: auto; border: 1px solid #cbd6e4; border-radius: 9px; background: var(--white); box-shadow: 0 10px 24px rgba(17, 37, 72, .16); list-style: none; }
-.form-result { border: 0; background: transparent; padding: 2px 0; color: var(--navy); cursor: pointer; font-size: 12px; text-align: left; }
-.form-result:hover { color: var(--red); text-decoration: underline; }
+.form-result-list[hidden] { display: none; }
+.form-result { display: block; width: 100%; min-height: 36px; border: 0; border-radius: 7px; background: transparent; padding: 8px 10px; color: var(--navy); cursor: pointer; font-size: 12px; text-align: left; }
+.form-result:hover { background: #f1f5fa; color: var(--red); }
 textarea { display: block; width: 100%; min-height: 560px; resize: vertical; border: 1px solid #cbd6e4; border-radius: 10px; background: #0f1d32; color: #e8f2ff; padding: 16px; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
 textarea:focus, input:focus, button:focus-visible, a:focus-visible { outline: 3px solid rgba(237, 196, 46, .55); outline-offset: 2px; }
 .visual-form { display: grid; gap: 16px; }

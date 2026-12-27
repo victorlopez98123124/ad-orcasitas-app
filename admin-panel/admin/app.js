@@ -153,7 +153,14 @@ function renderSearchResults(matches, query) {
 }
 
 function applyFormFilter() {
-  const query = formFilter.value.trim().toLocaleLowerCase();
+  const rawQuery = formFilter.value.trim();
+  const query = rawQuery.toLocaleLowerCase();
+  if (rawQuery.length === 1) {
+    visualForm.querySelectorAll('.form-group').forEach((group) => { group.hidden = false; });
+    formResultsSummary.textContent = 'Escribe al menos 2 letras para buscar.';
+    renderSearchResults([], '');
+    return;
+  }
   let visible = 0;
   const searchMatches = [];
   visualForm.querySelectorAll('.form-group').forEach((group) => {
@@ -324,6 +331,8 @@ async function loadFile(file) {
 
 async function loadAll() {
   setBusy(true);
+  state.expandedSections.clear();
+  formFilter.value = '';
   setMessage('Cargando contenido…');
   try {
     await Promise.all(files.map(loadFile));
