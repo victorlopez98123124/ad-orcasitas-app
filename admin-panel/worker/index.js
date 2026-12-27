@@ -55,7 +55,15 @@ async function finishLogin(request, env) {
     body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code, redirect_uri: env.OAUTH_REDIRECT_URI }),
   });
   const tokenPayload = await tokenResponse.json();
-  if (!tokenResponse.ok || !tokenPayload.access_token) return json({ error: 'No se pudo completar el acceso con GitHub.' }, 401);
+  if (!tokenResponse.ok || !tokenPayload.access_token) {
+    console.log(JSON.stringify({
+      event: 'github_token_exchange_failed',
+      status: tokenResponse.status,
+      error: tokenPayload.error || null,
+      errorDescription: tokenPayload.error_description || null,
+    }));
+    return json({ error: 'No se pudo completar el acceso con GitHub.' }, 401);
+  }
 
   const userResponse = await fetch('https://api.github.com/user', { headers: githubHeaders(tokenPayload.access_token) });
   const user = await userResponse.json();
