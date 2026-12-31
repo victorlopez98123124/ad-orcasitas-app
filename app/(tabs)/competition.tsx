@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { BrandHeader } from '@/components/BrandHeader';
 import { CompetitionMatchCard, type FixtureTeam } from '@/components/CompetitionMatchCard';
@@ -37,6 +37,7 @@ const teamMeta = (team: CompetitionTeam) => {
 };
 
 export default function CompetitionScreen() {
+  const { width } = useWindowDimensions();
   const state = useCompetition();
   const appContent = useAppContent();
   const copy = appContent.competition;
@@ -108,11 +109,13 @@ export default function CompetitionScreen() {
         eyebrow={copy.eyebrow}
         right={
           <View style={styles.headerMeta}>
-            <Pressable accessibilityRole="button" accessibilityLabel={copy.selectTeam} style={styles.topPicker} onPress={() => setPickerOpen(true)} disabled={!state.data.teams.length}>
-              <Text numberOfLines={1} style={styles.topPickerValue}>{team?.label ?? team?.name ?? (state.loading ? copy.loading : copy.teamFallback)}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={team ? `${copy.selectTeam}: ${team.label ?? team.name}, ${teamMeta(team)}` : copy.selectTeam} style={styles.topPicker} onPress={() => setPickerOpen(true)} disabled={!state.data.teams.length}>
+              <View style={styles.topPickerCopy}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={styles.topPickerValue}>{team?.label ?? team?.name ?? (state.loading ? copy.loading : copy.teamFallback)}</Text>
+                {team ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={styles.topPickerMeta}>{teamMeta(team)}</Text> : null}
+              </View>
               <Ionicons name="chevron-down" size={17} color={colors.competitionBlue} />
             </Pressable>
-            {team ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerGroup}>{teamMeta(team)}</Text> : null}
           </View>
         }
       />
@@ -134,8 +137,8 @@ export default function CompetitionScreen() {
       {team ? <View style={styles.content}>
         {view === 'upcoming' ? <MatchSection team={team} matches={upcoming} empty={copy.noUpcoming} /> : null}
         {view === 'results' ? <ResultsSection team={team} fixtures={resultFixtures} round={activeResultsRound} hasPrevious={activeResultsIndex > 0} hasNext={activeResultsIndex >= 0 && activeResultsIndex < resultRounds.length - 1} onPrevious={() => setResultsRound(resultRounds[activeResultsIndex - 1])} onNext={() => setResultsRound(resultRounds[activeResultsIndex + 1])} copy={copy} /> : null}
-        {view === 'calendar' ? <MatchSection team={team} matches={matches} empty={copy.noCalendar} /> : null}
-        {view === 'standings' ? <Standings team={team} headers={copy.tableHeaders} /> : null}
+        {view === 'calendar' ? <MatchSection team={team} matches={matches} empty={copy.noCalendar} showRound roundLabel={copy.round} /> : null}
+        {view === 'standings' ? <Standings team={team} headers={copy.tableHeaders} compact={width < 760} /> : null}
         {view === 'teams' ? <TeamsMatchday teams={state.data.teams} copy={copy} /> : null}
       </View> : <Text style={styles.muted}>{state.loading ? copy.loading : copy.noTeams}</Text>}
 
@@ -208,9 +211,12 @@ const formatHeroDate = (date: string) => {
   return Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'Europe/Madrid' }).format(parsed);
 };
 
-function MatchSection({ team, matches, empty }: { team: CompetitionTeam; matches: Match[]; empty: string }) {
+function MatchSection({ team, matches, empty, showRound = false, roundLabel = 'Jornada' }: { team: CompetitionTeam; matches: Match[]; empty: string; showRound?: boolean; roundLabel?: string }) {
   return <PageSection>
-    {matches.length ? matches.map((match, index) => <View key={`${match.round}-${match.date}-${match.opponentId ?? match.opponent}-${index}`} style={styles.match}><CompetitionMatchCard team={team} match={match} /></View>) : <Text style={styles.muted}>{empty}</Text>}
+    {matches.length ? matches.map((match, index) => <View key={`${match.round}-${match.date}-${match.opponentId ?? match.opponent}-${index}`} style={styles.match}>
+      {showRound && (match.round != null || match.competitionLabel) ? <Text style={styles.matchRound}>{match.round != null ? `${roundLabel} ${match.round}` : match.competitionLabel}</Text> : null}
+      <CompetitionMatchCard team={team} match={match} />
+    </View>) : <Text style={styles.muted}>{empty}</Text>}
   </PageSection>;
 }
 
@@ -247,14 +253,30 @@ function ResultsSection({
   </PageSection>;
 }
 
-function Standings({ team, headers }: { team: CompetitionTeam; headers: readonly string[] }) {
+function Standings({ team, headers, compact }: { team: CompetitionTeam; headers: readonly string[]; compact: boolean }) {
+  if (compact) return <PageSection>
+    <View style={styles.standingCards}>
+      {team.standings.map((club, index) => <View key={club.id} style={[styles.standingCard, club.id === team.id && styles.highlight]}>
+        <View style={styles.standingIdentity}>
+          <Text style={styles.standingPosition}>{club.position ?? index + 1}</Text>
+          <Crest crest={club.crest} own={club.id === team.id} size={26} />
+          <Text numberOfLines={2} style={styles.standingName}>{club.name}</Text>
+        </View>
+        <View style={styles.standingStats}>
+          {headers.slice(2, 9).map((label, statIndex) => <View key={`${club.id}-${label}`} style={styles.standingStat}>
+            <Text numberOfLines={1} style={styles.standingLabel}>{label}</Text>
+            <Text style={styles.standingValue}>{club.stats?.[statIndex] ?? '-'}</Text>
+          </View>)}
+        </View>
+      </View>)}
+    </View>
+  </PageSection>;
+
   return <PageSection>
-    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.tableScroll}>
-      <View style={styles.table}>
-        <View style={[styles.tableRow, styles.tableHeader]}><Text style={styles.position}>{headers[0] ?? 'POS.'}</Text><View style={styles.clubCell}><Text style={styles.club}>{headers[1] ?? 'EQUIPO'}</Text></View>{headers.slice(2, 9).map((label) => <Text key={label} style={styles.stat}>{label}</Text>)}</View>
-        {team.standings.map((club, index) => <View key={club.id} style={[styles.tableRow, club.id === team.id && styles.highlight]}><Text style={styles.position}>{club.position ?? index + 1}</Text><View style={styles.clubCell}><Crest crest={club.crest} own={club.id === team.id} size={24} /><Text numberOfLines={1} style={styles.club}>{club.name}</Text></View>{[0, 1, 2, 3, 4, 5, 6].map((statIndex) => <Text key={statIndex} style={styles.stat}>{club.stats?.[statIndex] ?? '-'}</Text>)}</View>)}
-      </View>
-    </ScrollView>
+    <View style={styles.table}>
+      <View style={[styles.tableRow, styles.tableHeader]}><Text style={styles.position}>{headers[0] ?? 'POS.'}</Text><View style={styles.clubCell}><Text style={styles.club}>{headers[1] ?? 'EQUIPO'}</Text></View>{headers.slice(2, 9).map((label) => <Text key={label} style={styles.stat}>{label}</Text>)}</View>
+      {team.standings.map((club, index) => <View key={club.id} style={[styles.tableRow, club.id === team.id && styles.highlight]}><Text style={styles.position}>{club.position ?? index + 1}</Text><View style={styles.clubCell}><Crest crest={club.crest} own={club.id === team.id} size={24} /><Text numberOfLines={1} style={styles.club}>{club.name}</Text></View>{[0, 1, 2, 3, 4, 5, 6].map((statIndex) => <Text key={statIndex} style={styles.stat}>{club.stats?.[statIndex] ?? '-'}</Text>)}</View>)}
+    </View>
   </PageSection>;
 }
 
@@ -286,9 +308,10 @@ function TeamsMatchday({ teams, copy }: { teams: CompetitionTeam[]; copy: AppCon
 
 const styles = StyleSheet.create({
   headerMeta: { flex: 1, minWidth: 0, alignItems: 'flex-end', gap: 2 },
-  headerGroup: { width: '100%', color: colors.white, fontFamily: fonts.semiBold, fontSize: 10, lineHeight: 13, textAlign: 'right' },
-  topPicker: { maxWidth: 184, minHeight: 36, backgroundColor: colors.white, borderRadius: radius.sm, paddingHorizontal: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: '#B9CFE1' },
-  topPickerValue: { color: colors.competitionInk, fontFamily: fonts.semiBold, fontSize: 11, maxWidth: 154 },
+  topPicker: { width: '100%', maxWidth: 168, minHeight: 48, backgroundColor: colors.white, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: '#B9CFE1' },
+  topPickerCopy: { flex: 1, minWidth: 0 },
+  topPickerValue: { color: colors.competitionInk, fontFamily: fonts.semiBold, fontSize: 11 },
+  topPickerMeta: { color: '#47617B', fontFamily: fonts.regular, fontSize: 9, marginTop: 1 },
   hero: { backgroundColor: colors.competitionNavy, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.md, borderBottomWidth: 3, borderBottomColor: colors.competitionSky },
   heroKicker: { color: colors.competitionSky, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.4, textAlign: 'center', marginBottom: spacing.md },
   heroEmpty: { color: colors.white, fontFamily: fonts.semiBold, textAlign: 'center' },
@@ -303,9 +326,9 @@ const styles = StyleSheet.create({
   heroDate: { color: colors.white, fontFamily: fonts.bold, textAlign: 'center', marginTop: spacing.xs },
   heroVenueLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: spacing.xs },
   heroVenue: { color: '#D4E6F3', fontFamily: fonts.regular, fontSize: 11, lineHeight: 15, textAlign: 'center', marginTop: spacing.xs },
-  menu: { width: '100%', flexDirection: 'row', alignItems: 'stretch', paddingTop: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.competitionLine },
-  menuItem: { flex: 1, minWidth: 0, minHeight: 54, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 1, paddingBottom: 7, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  menuItemActive: { borderBottomColor: colors.competitionBlue },
+  menu: { width: '100%', flexDirection: 'row', alignItems: 'stretch', gap: 2, marginTop: spacing.sm, padding: 3, borderRadius: radius.md, backgroundColor: '#E8F1F9' },
+  menuItem: { flex: 1, minWidth: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1, borderRadius: radius.sm },
+  menuItemActive: { backgroundColor: colors.white },
   menuText: { width: '100%', color: '#204663', fontFamily: fonts.semiBold, fontSize: 10, textAlign: 'center' },
   menuTextActive: { color: '#0B6098' },
   content: { minHeight: 320 },
@@ -316,7 +339,6 @@ const styles = StyleSheet.create({
   roundButtonText: { color: colors.competitionBlue, fontFamily: fonts.bold, fontSize: 12 },
   roundButtonDisabled: { color: '#A8B8C6' },
   roundCurrent: { color: colors.competitionInk, fontFamily: fonts.bold, fontSize: 15 },
-  tableScroll: { flexGrow: 1, minWidth: '100%', justifyContent: 'center' },
   table: { width: '100%', minWidth: 700, borderRadius: radius.md, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.competitionLine, overflow: 'hidden' },
   tableRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.competitionLine },
   tableHeader: { backgroundColor: '#E8F1F9' },
@@ -325,6 +347,16 @@ const styles = StyleSheet.create({
   clubCell: { flex: 1, minWidth: 300, flexDirection: 'row', alignItems: 'center', gap: 6 },
   club: { flex: 1, color: colors.competitionInk, fontFamily: fonts.medium, fontSize: 12 },
   stat: { width: 42, textAlign: 'center', color: colors.competitionInk, fontFamily: fonts.bold, fontSize: 12 },
+  standingCards: { gap: spacing.xs },
+  standingCard: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.competitionLine, borderRadius: radius.md, overflow: 'hidden' },
+  standingIdentity: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
+  standingPosition: { width: 26, color: '#47617B', fontFamily: fonts.bold, fontSize: 12, textAlign: 'center' },
+  standingName: { flex: 1, color: colors.competitionInk, fontFamily: fonts.semiBold, fontSize: 11, lineHeight: 14 },
+  standingStats: { flexDirection: 'row', paddingHorizontal: spacing.xs, paddingVertical: 5, backgroundColor: '#F6F9FC', borderTopWidth: 1, borderTopColor: colors.competitionLine },
+  standingStat: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  standingLabel: { color: '#587087', fontFamily: fonts.semiBold, fontSize: 8, lineHeight: 10 },
+  standingValue: { color: colors.competitionInk, fontFamily: fonts.bold, fontSize: 10, lineHeight: 13, marginTop: 1 },
+  matchRound: { color: '#204E78', fontFamily: fonts.bold, fontSize: 11, paddingHorizontal: spacing.xs, paddingBottom: spacing.xs },
   crestFallback: { backgroundColor: '#EAF3FB', alignItems: 'center', justifyContent: 'center' },
   teamsSummary: { gap: spacing.md, marginTop: spacing.md },
   teamSummary: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.competitionLine, borderRadius: radius.md, overflow: 'hidden' },
