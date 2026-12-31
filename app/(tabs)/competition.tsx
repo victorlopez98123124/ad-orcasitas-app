@@ -120,17 +120,15 @@ export default function CompetitionScreen() {
       {team ? <CompetitionHero team={team} match={upcoming[0]} copy={copy} /> : null}
 
       <View style={styles.menu}>
-        {[menu.slice(0, 3), menu.slice(3)].map((row, rowIndex) => <View key={rowIndex} style={styles.menuRow}>
-          {row.map((item) => {
-            const active = view === item.key;
-            return (
-              <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} accessibilityLabel={copy.menu[item.key]} key={item.key} onPress={() => setView(item.key)} style={[styles.menuItem, active && styles.menuItemActive]}>
-                <Ionicons name={item.icon} size={16} color={active ? colors.red : colors.muted} />
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.88} style={[styles.menuText, active && styles.menuTextActive]}>{copy.menu[item.key]}</Text>
-              </Pressable>
-            );
-          })}
-        </View>)}
+        {menu.map((item) => {
+          const active = view === item.key;
+          return (
+            <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} accessibilityLabel={copy.menu[item.key]} key={item.key} onPress={() => setView(item.key)} style={[styles.menuItem, active && styles.menuItemActive]}>
+              <Ionicons name={item.icon} size={16} color={active ? colors.red : colors.muted} />
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={[styles.menuText, active && styles.menuTextActive]}>{copy.menu[item.key]}</Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       {team ? <View style={styles.content}>
@@ -325,9 +323,8 @@ const styles = StyleSheet.create({
   heroDate: { color: colors.white, fontFamily: fonts.bold, textAlign: 'center', marginTop: spacing.xs },
   heroVenueLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: spacing.xs },
   heroVenue: { color: '#D4E6F3', fontFamily: fonts.regular, fontSize: 11, lineHeight: 15, textAlign: 'center', marginTop: spacing.xs },
-  menu: { width: '100%', gap: spacing.xs, marginTop: spacing.sm },
-  menuRow: { flexDirection: 'row', gap: spacing.xs },
-  menuItem: { flex: 1, minWidth: 0, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.xs, borderWidth: 1, borderColor: colors.competitionLine, borderRadius: radius.sm, backgroundColor: '#E8F1F9' },
+  menu: { width: '100%', flexDirection: 'row', alignItems: 'stretch', gap: 2, marginTop: spacing.sm, padding: 3, borderRadius: radius.md, backgroundColor: '#E8F1F9' },
+  menuItem: { flex: 1, minWidth: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1, borderRadius: radius.sm },
   menuItemActive: { backgroundColor: colors.white },
   menuText: { flexShrink: 1, color: '#204663', fontFamily: fonts.semiBold, fontSize: 11, textAlign: 'center' },
   menuTextActive: { color: '#0B6098' },
