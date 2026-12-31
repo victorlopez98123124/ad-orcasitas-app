@@ -1,7 +1,7 @@
 export type Score = [number, number];
 
 export type Match = {
-  round: number;
+  round: number | null;
   date: string;
   home: boolean;
   opponent: string;

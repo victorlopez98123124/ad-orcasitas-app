@@ -21,8 +21,7 @@ const isScoreValue = (value: unknown): value is Score | null | undefined => (
 
 const isMatch = (value: unknown): value is Match => {
   if (!isRecord(value)) return false;
-  return typeof value.round === 'number'
-    && Number.isFinite(value.round)
+  return (value.round == null || (typeof value.round === 'number' && Number.isFinite(value.round)))
     && typeof value.date === 'string'
     && typeof value.home === 'boolean'
     && typeof value.opponent === 'string'

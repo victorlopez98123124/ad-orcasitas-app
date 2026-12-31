@@ -61,7 +61,10 @@ export default function CompetitionScreen() {
   const resultRounds = useMemo(() => {
     if (!team) return [];
     const rounds = team.rounds?.filter((round) => round.games.some((game) => hasScore(game.score))).map((round) => round.round);
-    return [...new Set(rounds?.length ? rounds : team.matches.filter((match) => hasScore(match.score)).map((match) => match.round))].sort((a, b) => a - b);
+    const matchRounds = team.matches
+      .filter((match): match is Match & { round: number } => match.round != null && hasScore(match.score))
+      .map((match) => match.round);
+    return [...new Set(rounds?.length ? rounds : matchRounds)].sort((a, b) => a - b);
   }, [team]);
   const currentResultRound = resultRounds.at(-1);
   const activeResultsRound = resultsRound != null && resultRounds.includes(resultsRound) ? resultsRound : currentResultRound;
@@ -116,17 +119,17 @@ export default function CompetitionScreen() {
 
       {team ? <CompetitionHero team={team} match={upcoming[0]} copy={copy} /> : null}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.menu}>
+      <View style={styles.menu}>
         {menu.map((item) => {
           const active = view === item.key;
           return (
             <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} accessibilityLabel={copy.menu[item.key]} key={item.key} onPress={() => setView(item.key)} style={[styles.menuItem, active && styles.menuItemActive]}>
               <Ionicons name={item.icon} size={16} color={active ? colors.red : colors.muted} />
-              <Text style={[styles.menuText, active && styles.menuTextActive]}>{copy.menu[item.key]}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={[styles.menuText, active && styles.menuTextActive]}>{copy.menu[item.key]}</Text>
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
 
       {team ? <View style={styles.content}>
         {view === 'upcoming' ? <MatchSection team={team} matches={upcoming} empty={copy.noUpcoming} /> : null}
@@ -260,9 +263,13 @@ function TeamsMatchday({ teams, copy }: { teams: CompetitionTeam[]; copy: AppCon
     <Text style={styles.muted}>{copy.resultSummary}</Text>
     <View style={styles.teamsSummary}>
       {teams.map((team) => {
-        const playedRounds = [...new Set(team.matches.filter((match) => hasScore(match.score)).map((match) => match.round))].sort((a, b) => b - a);
+        const playedRounds = [...new Set(team.matches
+          .filter((match): match is Match & { round: number } => match.round != null && hasScore(match.score))
+          .map((match) => match.round))].sort((a, b) => b - a);
         const lastRound = playedRounds[0];
-        const futureRounds = [...new Set(team.matches.filter((match) => !hasScore(match.score) && (lastRound == null || match.round > lastRound)).map((match) => match.round))].sort((a, b) => a - b);
+        const futureRounds = [...new Set(team.matches
+          .filter((match): match is Match & { round: number } => match.round != null && !hasScore(match.score) && (lastRound == null || match.round > lastRound))
+          .map((match) => match.round))].sort((a, b) => a - b);
         const nextRound = futureRounds[0];
         const played = lastRound == null ? [] : team.matches.filter((match) => match.round === lastRound && hasScore(match.score));
         const next = nextRound == null ? [] : team.matches.filter((match) => match.round === nextRound);
@@ -296,10 +303,10 @@ const styles = StyleSheet.create({
   heroDate: { color: colors.white, fontFamily: fonts.bold, textAlign: 'center', marginTop: spacing.xs },
   heroVenueLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: spacing.xs },
   heroVenue: { color: '#D4E6F3', fontFamily: fonts.regular, fontSize: 11, lineHeight: 15, textAlign: 'center', marginTop: spacing.xs },
-  menu: { flexGrow: 1, justifyContent: 'space-between', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.competitionLine },
-  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingBottom: 8, borderBottomWidth: 2, borderBottomColor: 'transparent', marginHorizontal: 2 },
+  menu: { width: '100%', flexDirection: 'row', alignItems: 'stretch', paddingTop: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.competitionLine },
+  menuItem: { flex: 1, minWidth: 0, minHeight: 54, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 1, paddingBottom: 7, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   menuItemActive: { borderBottomColor: colors.competitionBlue },
-  menuText: { color: '#204663', fontFamily: fonts.semiBold, fontSize: 11 },
+  menuText: { width: '100%', color: '#204663', fontFamily: fonts.semiBold, fontSize: 10, textAlign: 'center' },
   menuTextActive: { color: '#0B6098' },
   content: { minHeight: 320 },
   match: { marginBottom: spacing.sm },
