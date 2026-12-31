@@ -25,11 +25,13 @@ export function CompetitionMatchCard({
   team,
   homeTeam,
   awayTeam,
+  roundText,
 }: {
   match: Match;
   team?: CompetitionTeam;
   homeTeam?: FixtureTeam;
   awayTeam?: FixtureTeam;
+  roundText?: string | null;
 }) {
   const appContent = useAppContent();
   const hasScore = Array.isArray(match.score) && match.score.length === 2;
@@ -45,15 +47,16 @@ export function CompetitionMatchCard({
 
   return (
     <View style={styles.row}>
+      {roundText ? <View style={styles.roundTag}><Text style={styles.roundTagText}>{roundText}</Text></View> : null}
       <View style={styles.fixture}>
-        <View style={[styles.compactTeam, styles.homeTeam]}>
-          <Text style={[styles.team, homeIsOwn && styles.ownTeam]} numberOfLines={1}>{home.name}</Text>
+        <View style={styles.teamColumn}>
+          <Text style={[styles.team, homeIsOwn && styles.ownTeam]}>{home.name}</Text>
           <Crest crest={home.crest} own={homeIsOwn} size={28} logoUrl={appContent.brand.logoUrl} />
         </View>
         <Text style={[styles.score, hasScore && styles.publishedScore]}>{hasScore ? `${match.score?.[0]} - ${match.score?.[1]}` : '—'}</Text>
-        <View style={[styles.compactTeam, styles.awayTeam]}>
+        <View style={styles.teamColumn}>
+          <Text style={[styles.team, awayIsOwn && styles.ownTeam]}>{away.name}</Text>
           <Crest crest={away.crest} own={awayIsOwn} size={28} logoUrl={appContent.brand.logoUrl} />
-          <Text style={[styles.team, awayIsOwn && styles.ownTeam]} numberOfLines={1}>{away.name}</Text>
         </View>
       </View>
       <View style={styles.details}>
@@ -73,11 +76,11 @@ function Crest({ crest, own, size, logoUrl }: { crest?: string; own: boolean; si
 
 const styles = StyleSheet.create({
   row: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.competitionLine, padding: spacing.md, gap: spacing.sm },
+  roundTag: { alignSelf: 'center', paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: '#E8F1F9' },
+  roundTagText: { color: '#204E78', fontFamily: fonts.bold, fontSize: 10, textAlign: 'center' },
   fixture: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  compactTeam: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  homeTeam: { justifyContent: 'flex-end' },
-  awayTeam: { justifyContent: 'flex-start' },
-  team: { flexShrink: 1, color: colors.competitionInk, fontFamily: fonts.semiBold, fontSize: 12, lineHeight: 16 },
+  teamColumn: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  team: { width: '100%', color: colors.competitionInk, fontFamily: fonts.semiBold, fontSize: 11, lineHeight: 15, textAlign: 'center' },
   ownTeam: { fontFamily: fonts.bold },
   crestFallback: { backgroundColor: '#EAF3FB', alignItems: 'center', justifyContent: 'center' },
   score: { minWidth: 44, backgroundColor: '#E8F1F9', color: colors.competitionInk, borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 5, textAlign: 'center', fontFamily: fonts.bold, fontSize: 13 },
